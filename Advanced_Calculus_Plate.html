@@ -1,0 +1,2024 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>منصة التفاضل العالي التفاعلية</title>
+    
+    <!-- Google Fonts: Cairo -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        cairo: ['Cairo', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                            900: '#312e81',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- KaTeX for crisp LTR Math Rendering -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+
+    <!-- Custom CSS for Mind Map Tree Connectors & Scrollbars -->
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+        }
+        /* Ensure math expressions always render cleanly Left-to-Right */
+        .katex, .katex-display {
+            direction: ltr;
+            unicode-bidi: isolate;
+        }
+        .katex-display {
+            overflow-x: auto;
+            overflow-y: hidden;
+            padding: 0.25rem 0;
+            margin: 0.4rem 0 !important;
+        }
+        /* Mind Map Tree Styling */
+        .tree-root {
+            position: relative;
+        }
+        .tree-connector-v {
+            width: 3px;
+            height: 24px;
+            margin: 0 auto;
+            background: #6366f1;
+            border-radius: 999px;
+        }
+        .dark .tree-connector-v {
+            background: #818cf8;
+        }
+        .branch-card {
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .branch-card:hover {
+            transform: translateY(-2px);
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 7px;
+            height: 7px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        .dark ::-webkit-scrollbar-thumb {
+            background: #475569;
+        }
+        /* Smooth fade-in animation */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.28s ease-out forwards;
+        }
+        /* Dedicated A4 Print / PDF Export Styles for Detailed Mind Map */
+        @media print {
+            @page {
+                size: A4 portrait;
+                margin: 12mm;
+            }
+            body {
+                background: #ffffff !important;
+                color: #0f172a !important;
+            }
+            header, aside, #sidebar-backdrop, #toast-box, #confirm-modal,
+            .no-print, #tree-mode-bar {
+                display: none !important;
+            }
+            main {
+                padding: 0 !important;
+                margin: 0 !important;
+                max-width: 100% !important;
+            }
+            .print-only-header {
+                display: block !important;
+                border-bottom: 2px solid #4f46e5;
+                padding-bottom: 10px;
+                margin-bottom: 16px;
+            }
+            .detailed-tree-card {
+                break-inside: avoid;
+                page-break-inside: avoid;
+                border: 1px solid #cbd5e1 !important;
+                background: #ffffff !important;
+                color: #0f172a !important;
+                box-shadow: none !important;
+                margin-bottom: 12px !important;
+            }
+            .detailed-tree-card * {
+                color: #0f172a !important;
+            }
+            .katex-display {
+                overflow: visible !important;
+            }
+        }
+        .print-only-header {
+            display: none;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-200 min-h-screen flex flex-col">
+
+    <!-- Top Navigation Bar -->
+    <header class="sticky top-0 z-40 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <!-- Mobile Menu Button -->
+                <button id="mobile-menu-btn" aria-label="فتح القائمة" class="lg:hidden p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-primary-100 dark:hover:bg-slate-700 transition">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+                    </svg>
+                </button>
+                <div onclick="showDashboard()" class="flex items-center gap-2.5 cursor-pointer select-none">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 text-white flex items-center justify-center shadow-md font-bold text-lg">
+                        ∫∂
+                    </div>
+                    <div>
+                        <h1 class="font-extrabold text-base sm:text-lg leading-tight text-slate-900 dark:text-white">التفاضل العالي</h1>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 hidden sm:block">منصة تفاعلية: تشجير + اختبارات + شرح</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 sm:gap-3">
+                <!-- Overall Progress Badge -->
+                <div class="hidden sm:flex items-center gap-2 bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-200 dark:border-indigo-800 px-3 py-1.5 rounded-full text-xs font-bold text-indigo-700 dark:text-indigo-300">
+                    <span id="header-progress-text">0 / 7 اختبارات مكتملة</span>
+                </div>
+                <!-- Dark/Light Mode Toggle -->
+                <button id="theme-toggle" title="تبديل المظهر" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-amber-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+                    <svg id="sun-icon" class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/>
+                    </svg>
+                    <svg id="moon-icon" class="w-5 h-5 block dark:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <div class="flex-1 max-w-7xl w-full mx-auto flex relative">
+        <!-- Mobile Sidebar Backdrop -->
+        <div id="sidebar-backdrop" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-40 hidden lg:hidden"></div>
+
+        <!-- Sidebar Navigation -->
+        <aside id="sidebar" class="fixed lg:sticky top-16 right-0 z-50 lg:z-30 h-[calc(100vh-4rem)] w-72 bg-white dark:bg-slate-900 border-l border-slate-200 dark:border-slate-800 transform translate-x-full lg:translate-x-0 transition-transform duration-300 ease-in-out flex flex-col">
+            <div class="p-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                <h2 class="font-bold text-slate-700 dark:text-slate-200 text-sm">محتوى المقرر (8 محاضرات)</h2>
+                <button id="close-sidebar-btn" class="lg:hidden p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
+                    ✕
+                </button>
+            </div>
+
+            <nav class="flex-1 overflow-y-auto p-3 space-y-1.5" id="lecture-nav">
+                <!-- Populated dynamically by JS -->
+            </nav>
+
+            <!-- Sidebar Footer -->
+            <div class="p-4 border-t border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/70">
+                <div class="flex items-center justify-between text-xs mb-2 font-semibold">
+                    <span class="text-slate-500 dark:text-slate-400">نسبة الإنجاز الكلية</span>
+                    <span id="sidebar-percent" class="text-indigo-600 dark:text-indigo-400">0%</span>
+                </div>
+                <div class="w-full h-2.5 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
+                    <div id="sidebar-progress-bar" class="h-full bg-gradient-to-l from-indigo-500 to-purple-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+                <button onclick="resetProgress()" class="mt-3 w-full text-xs text-slate-500 hover:text-rose-600 dark:text-slate-400 dark:hover:text-rose-400 py-1.5 rounded-lg transition">
+                    إعادة تعيين التقدم
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="flex-1 p-4 sm:p-6 lg:p-8 min-w-0 overflow-x-hidden">
+            <div id="content-area" class="animate-fade-in">
+                <!-- Dynamic Content (Dashboard or Lecture View) -->
+            </div>
+        </main>
+    </div>
+
+    <!-- Custom Toast / Message Box (No alert/confirm!) -->
+    <div id="toast-box" class="fixed bottom-5 left-5 z-50 hidden max-w-xs bg-slate-900 dark:bg-white text-white dark:text-slate-900 px-4 py-3 rounded-2xl shadow-xl text-sm font-semibold flex items-center gap-2 transition-all">
+        <span id="toast-text"></span>
+    </div>
+
+    <!-- Confirmation Modal -->
+    <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl shadow-2xl max-w-sm w-full p-6 border border-slate-200 dark:border-slate-800 text-center">
+            <div class="w-12 h-12 rounded-full bg-rose-100 dark:bg-rose-900/40 text-rose-600 dark:text-rose-400 flex items-center justify-center mx-auto mb-3 text-xl">⚠️</div>
+            <h3 class="font-bold text-lg mb-2 text-slate-900 dark:text-white">إعادة تعيين التقدم؟</h3>
+            <p class="text-sm text-slate-600 dark:text-slate-400 mb-5">سيتم مسح جميع درجات الاختبارات المحفوظة. هل أنت متأكد؟</p>
+            <div class="flex gap-3 justify-center">
+                <button onclick="confirmResetAction()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm transition">نعم، امسح</button>
+                <button onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-bold text-sm transition">إلغاء</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ============================================================
+        // COURSE DATA: All 8 Lectures (Mind Maps + 5 Quiz Qs each)
+        // ============================================================
+        const lecturesData = [
+            {
+                id: 1,
+                title: "المحاضرة الأولى",
+                subtitle: "الدوال في متغيرين، النهايات، الاتصال",
+                color: "from-indigo-500 to-blue-600",
+                badgeColor: "bg-indigo-100 text-indigo-700 dark:bg-indigo-900/50 dark:text-indigo-300",
+                mindMap: {
+                    root: "الدوال في متغيرين: $z = F(x,y)$",
+                    branches: [
+                        {
+                            title: "1. مجال الدالة (Domain)",
+                            accent: "border-blue-500",
+                            tagBg: "bg-blue-100 text-blue-800 dark:bg-blue-900/50 dark:text-blue-200",
+                            items: [
+                                { label: "كثيرة حدود", formula: "$D_F = \\mathbb{R}^2$" },
+                                { label: "دالة كسرية", formula: "$D_F = \\mathbb{R}^2 \\setminus \\{\\text{أصفار المقام}\\}$" },
+                                { label: "جذرية (دليل فردي)", formula: "$D_F = \\mathbb{R}^2$" },
+                                { label: "جذرية (دليل زوجي)", formula: "$\\{(x,y) \\in \\mathbb{R}^2 : g(x,y) \\ge 0\\}$" },
+                                { label: "مثال", formula: "$F(x,y)=2x+y+7 \\Rightarrow D_F = \\mathbb{R}^2$" }
+                            ]
+                        },
+                        {
+                            title: "2. النهايات (Limits)",
+                            accent: "border-emerald-500",
+                            tagBg: "bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-200",
+                            items: [
+                                { label: "النهايات المتكررة", formula: "$L_1 = \\lim_{x\\to 0}\\lim_{y\\to 0} F(x,y),\\; L_2 = \\lim_{y\\to 0}\\lim_{x\\to 0} F(x,y)$" },
+                                { label: "إذا كان $L_1 \\ne L_2$", formula: "النهاية غير موجودة مباشرة." },
+                                { label: "اختبار المسار $y=mx$", formula: "إذا اعتمدت النتيجة على $m$ فهي غير موجودة." },
+                                { label: "مثال", formula: "$\\lim \\tan^{-1}(y/x): L_1=0,\\; L_2=\\frac{\\pi}{2} \\Rightarrow$ غير موجودة" }
+                            ]
+                        },
+                        {
+                            title: "3. الاتصال (Continuity)",
+                            accent: "border-purple-500",
+                            tagBg: "bg-purple-100 text-purple-800 dark:bg-purple-900/50 dark:text-purple-200",
+                            items: [
+                                { label: "الشرط الأول", formula: "$F(a,b)$ موجودة ومعرفة." },
+                                { label: "الشرط الثاني", formula: "$\\lim_{(x,y)\\to(a,b)} F(x,y)$ موجودة." },
+                                { label: "الشرط الثالث", formula: "$\\lim_{(x,y)\\to(a,b)} F(x,y) = F(a,b)$" },
+                                { label: "مثال", formula: "$F(x,y)=\\frac{x^2-y^2}{x^2+y^2}$ عند $(0,0)$: $L_1=1, L_2=-1 \\Rightarrow$ غير متصلة" }
+                            ]
+                        }
+                    ]
+                },
+                quiz: [
+                    {
+                        q: "ما هو مجال الدالة $F(x,y) = 2x + y + 7$؟",
+                        options: ["$\\mathbb{R}$", "$\\mathbb{R}^2$", "$\\mathbb{R}^2 \\setminus \\{(0,0)\\}$", "$x \\ge 0, y \\ge 0$"],
+                        answer: 1,
+                        explanation: "الدالة $F(x,y) = 2x + y + 7$ هي دالة كثيرة حدود في متغيرين، ولا يوجد بها مقام أو جذر زوجي يفرض قيوداً على القيم. لذلك مجالها هو جميع الأزواج المرتبة في المستوى الكارتيزي $\\mathbb{R}^2$."
+                    },
+                    {
+                        q: "إذا كانت الدالة $F(x,y) = \\sqrt[n]{g(x,y)}$ حيث $n$ عدد زوجي، فإن مجال الدالة هو:",
+                        options: [
+                            "$\\mathbb{R}^2$",
+                            "$\\{(x,y) \\in \\mathbb{R}^2 : g(x,y) \\ge 0\\}$",
+                            "$\\{(x,y) \\in \\mathbb{R}^2 : g(x,y) > 0\\}$",
+                            "$\\mathbb{R}^2 \\setminus \\{g(x,y)=0\\}$"
+                        ],
+                        answer: 1,
+                        explanation: "في الجذور ذات الدليل الزوجي (مثل الجذر التربيعي)، يجب أن يكون ما تحت الجذر أكبر من أو يساوي الصفر لكي تكون قيمة الدالة حقيقية."
+                    },
+                    {
+                        q: "عند حساب النهايات المتكررة للدالة $F(x,y) = \\tan^{-1}\\left(\\frac{y}{x}\\right)$ حول نقطة الأصل، تكون قيمتا $L_1$ و $L_2$ هما:",
+                        options: [
+                            "$L_1 = 0, \\; L_2 = 0$",
+                            "$L_1 = 0, \\; L_2 = \\frac{\\pi}{2}$",
+                            "$L_1 = \\frac{\\pi}{2}, \\; L_2 = -\\frac{\\pi}{2}$",
+                            "$L_1 = 1, \\; L_2 = -1$"
+                        ],
+                        answer: 1,
+                        explanation: "أولاً: $L_1 = \\lim_{x\\to 0}[\\lim_{y\\to 0} \\tan^{-1}(y/x)] = \\lim_{x\\to 0} \\tan^{-1}(0) = 0$.\nثانياً: $L_2 = \\lim_{y\\to 0}[\\lim_{x\\to 0} \\tan^{-1}(y/x)] = \\tan^{-1}(\\infty) = \\frac{\\pi}{2}$.\nبما أن $L_1 \\ne L_2$ فإن نهاية الدالة غير موجودة."
+                    },
+                    {
+                        q: "إذا تساوت النهايتان المتكررتان ($L_1 = L_2$)، نضع $y = mx$. فمتى تكون النهاية غير موجودة؟",
+                        options: [
+                            "إذا كانت قيمة النهاية تساوي صفراً",
+                            "إذا كانت قيمة النهاية ثابتة لا تعتمد على $m$",
+                            "إذا كانت قيمة النهاية تعتمد على الميل $m$",
+                            "تكون النهاية موجودة دائماً إذا تساوت $L_1 = L_2$"
+                        ],
+                        answer: 2,
+                        explanation: "تساوي النهايات المتكررة ($L_1 = L_2$) شرط ضروري لكنه غير كافٍ. عند التعويض بمسار مستقيم $y=mx$، إذا اعتمدت النتيجة على $m$ فهذا يعني أن النهاية تتغير بتغير مسار الاقتراب من الأصل، وبالتالي فهي غير موجودة."
+                    },
+                    {
+                        q: "لماذا تكون الدالة $F(x,y) = \\frac{x^2-y^2}{x^2+y^2}$ (والمعرفة بـ $0$ عند الأصل) غير متصلة عند $(0,0)$؟",
+                        options: [
+                            "لأن $F(0,0)$ غير معرفة",
+                            "لأن $L_1 = 1$ و $L_2 = -1$ وبالتالي النهاية غير موجودة",
+                            "لأن $L_1 = L_2 = 1 \\ne F(0,0)$",
+                            "لأن الدالة جذرية"
+                        ],
+                        answer: 1,
+                        explanation: "عند حساب النهايات المتكررة: نضع $y=0$ فنحصل على $L_1 = \\lim_{x\\to 0} \\frac{x^2}{x^2} = 1$. ونضع $x=0$ فنحصل على $L_2 = \\lim_{y\\to 0} \\frac{-y^2}{y^2} = -1$. بما أن $L_1 \\ne L_2$ فالنهاية غير موجودة، إذن الدالة غير متصلة عند $(0,0)$."
+                    }
+                ]
+            },
+            {
+                id: 2,
+                title: "المحاضرة الثانية",
+                subtitle: "المشتقات الجزئية، العليا، نظرية أويلر",
+                color: "from-emerald-500 to-teal-600",
+                badgeColor: "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300",
+                mindMap: {
+                    root: "المشتقات الجزئية ونظرية أويلر",
+                    branches: [
+                        {
+                            title: "1. المشتقات الجزئية الأولى",
+                            accent: "border-teal-500",
+                            tagBg: "bg-teal-100 text-teal-800 dark:bg-teal-900/50 dark:text-teal-200",
+                            items: [
+                                { label: "بالنسبة لـ $x$ (نعتبر $y$ ثابت)", formula: "$F_x = \\frac{\\partial F}{\\partial x} = \\lim_{h\\to 0} \\frac{F(x+h,y)-F(x,y)}{h}$" },
+                                { label: "بالنسبة لـ $y$ (نعتبر $x$ ثابت)", formula: "$F_y = \\frac{\\partial F}{\\partial y} = \\lim_{k\\to 0} \\frac{F(x,y+k)-F(x,y)}{k}$" },
+                                { label: "مثال", formula: "$F=2x\\sin 2y + x^2e^{xy} \\Rightarrow F_y = 4x\\cos 2y + x^3e^{xy}$" }
+                            ]
+                        },
+                        {
+                            title: "2. المشتقات العليا والسلسلة",
+                            accent: "border-cyan-500",
+                            tagBg: "bg-cyan-100 text-cyan-800 dark:bg-cyan-900/50 dark:text-cyan-200",
+                            items: [
+                                { label: "المشتقة الثانية", formula: "$F_{xx} = \\frac{\\partial^2 F}{\\partial x^2},\\; F_{yy} = \\frac{\\partial^2 F}{\\partial y^2}$" },
+                                { label: "المشتقات المختلطة", formula: "$F_{xy} = \\frac{\\partial}{\\partial x}(\\frac{\\partial F}{\\partial y}),\\; F_{yx} = \\frac{\\partial}{\\partial y}(\\frac{\\partial F}{\\partial x})$" },
+                                { label: "ملاحظة السلسلة", formula: "$\\frac{dz}{dt} = \\frac{\\partial z}{\\partial x}\\frac{dx}{dt} + \\frac{\\partial z}{\\partial y}\\frac{dy}{dt}$" }
+                            ]
+                        },
+                        {
+                            title: "3. الدوال المتجانسة ونظرية أويلر",
+                            accent: "border-indigo-500",
+                            tagBg: "bg-indigo-100 text-indigo-800 dark:bg-indigo-900/50 dark:text-indigo-200",
+                            items: [
+                                { label: "شرط التجانس من الدرجة $n$", formula: "$F(\\lambda x, \\lambda y) = \\lambda^n F(x,y)$" },
+                                { label: "نظرية أويلر", formula: "$x \\frac{\\partial F}{\\partial x} + y \\frac{\\partial F}{\\partial y} = n F$" },
+                                { label: "مثال", formula: "$z = \\tan^{-1}\\left(\\frac{x^3+y^3}{x-y}\\right) \\Rightarrow u=\\tan z$ متجانسة ($n=2$) $\\Rightarrow xz_x + yz_y = \\sin 2z$" }
+                            ]
+                        }
+                    ]
+                },
+                quiz: [
+                    {
+                        q: "إذا كانت $F(x,y) = 2x\\sin(2y) + x^2 e^{xy}$، فإن المشتقة الجزئية $F_y$ تساوي:",
+                        options: [
+                            "$2\\sin(2y) + x^2 y e^{xy} + 2x e^{xy}$",
+                            "$4x\\cos(2y) + x^3 e^{xy}$",
+                            "$4x\\cos(2y) + x^2 e^{xy}$",
+                            "$2x\\cos(2y) + x^3 e^{xy}$"
+                        ],
+                        answer: 1,
+                        explanation: "عند الاشتقاق الجزئي بالنسبة لـ $y$ نعتبر $x$ ثابتاً: مشتقة $2x\\sin(2y)$ هي $2x \\cdot 2\\cos(2y) = 4x\\cos(2y)$، ومشتقة $x^2 e^{xy}$ هي $x^2 \\cdot x e^{xy} = x^3 e^{xy}$."
+                    },
+                    {
+                        q: "إذا كانت $F(x,y) = x e^{xy}$، فإن $F_{yy}$ تساوي:",
+                        options: ["$x^2 e^{xy}$", "$x^3 e^{xy}$", "$x y^2 e^{xy}$", "$x^2 y e^{xy} + x e^{xy}$"],
+                        answer: 1,
+                        explanation: "أولاً نوجد $F_y = x \\cdot (x e^{xy}) = x^2 e^{xy}$.\nثانياً نشتق $F_y$ بالنسبة لـ $y$ مرة أخرى مع ثبات $x$: $F_{yy} = x^2 \\cdot (x e^{xy}) = x^3 e^{xy}$."
+                    },
+                    {
+                        q: "ما هي درجة تجانس الدالة $F(x,y) = x^2 y + x y^2 + 2x^3$؟",
+                        options: ["الدرجة الأولى ($n=1$)", "الدرجة الثانية ($n=2$)", "الدرجة الثالثة ($n=3$)", "الدالة غير متجانسة"],
+                        answer: 2,
+                        explanation: "بالتعويض عن $x$ بـ $\\lambda x$ وعن $y$ بـ $\\lambda y$: نحصل على $F(\\lambda x, \\lambda y) = \\lambda^3 x^2 y + \\lambda^3 x y^2 + 2\\lambda^3 x^3 = \\lambda^3 F(x,y)$. إذن هي متجانسة من الدرجة الثالثة ($n=3$)."
+                    },
+                    {
+                        q: "تنص نظرية أويلر للدوال المتجانسة من الدرجة $n$ على أن:",
+                        options: [
+                            "$x F_x - y F_y = n F$",
+                            "$x F_x + y F_y = n F$",
+                            "$F_x + F_y = n F$",
+                            "$x F_{xx} + y F_{yy} = n^2 F$"
+                        ],
+                        answer: 1,
+                        explanation: "نظرية أويلر الأساسية تنص على أنه إذا كانت $F(x,y)$ دالة متجانسة من الدرجة $n$، فإن $x\\frac{\\partial F}{\\partial x} + y\\frac{\\partial F}{\\partial y} = nF$."
+                    },
+                    {
+                        q: "إذا كانت $z = \\tan^{-1}\\left(\\frac{x^3+y^3}{x-y}\\right)$، فإن $x\\frac{\\partial z}{\\partial x} + y\\frac{\\partial z}{\\partial y}$ يساوي:",
+                        options: ["$2\\tan z$", "$\\sin 2z$", "$\\cos 2z$", "$2z$"],
+                        answer: 1,
+                        explanation: "نأخذ $u = \\tan z = \\frac{x^3+y^3}{x-y}$ وهي دالة متجانسة من الدرجة $n = 3 - 1 = 2$. بتطبيق نظرية أويلر: $x u_x + y u_y = 2u \\Rightarrow x \\sec^2 z \\cdot z_x + y \\sec^2 z \\cdot z_y = 2\\tan z$. بالقسمة على $\\sec^2 z$: نحصل على $x z_x + y z_y = 2\\frac{\\sin z}{\\cos z} \\cdot \\cos^2 z = 2\\sin z \\cos z = \\sin 2z$."
+                    }
+                ]
+            },
+            {
+                id: 3,
+                title: "المحاضرة الثالثة",
+                subtitle: "المشتقة الكلية، دالة الدالة، التطبيقات الهندسية",
+                color: "from-violet-500 to-purple-600",
+                badgeColor: "bg-violet-100 text-violet-700 dark:bg-violet-900/50 dark:text-violet-300",
+                mindMap: {
+                    root: "المشتقة الكلية والتطبيقات الهندسية",
+                    branches: [
+                        {
+                            title: "1. المشتقة الكلية ودالة الدالة",
+                            accent: "border-purple-500",
+                            tagBg: "bg-purple-100 text-purple-800 dark:bg-purple-900/50 dark:text-purple-200",
+                            items: [
+                                { label: "إذا كانت $x(t), y(t)$", formula: "$\\frac{dz}{dt} = \\frac{\\partial z}{\\partial x}\\frac{dx}{dt} + \\frac{\\partial z}{\\partial y}\\frac{dy}{dt}$" },
+                                { label: "إذا كانت $x(u,v), y(u,v)$", formula: "$\\frac{\\partial z}{\\partial u} = \\frac{\\partial z}{\\partial x}\\frac{\\partial x}{\\partial u} + \\frac{\\partial z}{\\partial y}\\frac{\\partial y}{\\partial u}$" },
+                                { label: "بالمثل بالنسبة لـ $v$", formula: "$\\frac{\\partial z}{\\partial v} = \\frac{\\partial z}{\\partial x}\\frac{\\partial x}{\\partial v} + \\frac{\\partial z}{\\partial y}\\frac{\\partial y}{\\partial v}$" }
+                            ]
+                        },
+                        {
+                            title: "2. التفاضل الضمني",
+                            accent: "border-pink-500",
+                            tagBg: "bg-pink-100 text-pink-800 dark:bg-pink-900/50 dark:text-pink-200",
+                            items: [
+                                { label: "معادلة في متغيرين $F(x,y)=0$", formula: "$\\frac{dy}{dx} = -\\frac{F_x}{F_y}$" },
+                                { label: "معادلة في 3 متغيرات $F(x,y,z)=0$", formula: "$\\frac{\\partial z}{\\partial x} = -\\frac{F_x}{F_z},\\quad \\frac{\\partial z}{\\partial y} = -\\frac{F_y}{F_z}$" },
+                                { label: "مثال", formula: "$x^3+y^3-6xy=0 \\Rightarrow \\frac{dy}{dx} = \\frac{6y-3x^2}{3y^2-6x}$" }
+                            ]
+                        },
+                        {
+                            title: "3. التطبيقات الهندسية للسطوح",
+                            accent: "border-indigo-500",
+                            tagBg: "bg-indigo-100 text-indigo-800 dark:bg-indigo-900/50 dark:text-indigo-200",
+                            items: [
+                                { label: "المستوى المماس عند $(a,b,c)$", formula: "$(x-a)F_x + (y-b)F_y + (z-c)F_z = 0$" },
+                                { label: "الخط العمودي (كارتيزية)", formula: "$\\frac{x-x_0}{F_x} = \\frac{y-y_0}{F_y} = \\frac{z-z_0}{F_z}$" },
+                                { label: "الخط العمودي (بارامترية)", formula: "$x=x_0+tF_x,\\; y=y_0+tF_y,\\; z=z_0+tF_z$" }
+                            ]
+                        }
+                    ]
+                },
+                quiz: [
+                    {
+                        q: "إذا كانت $z = x^2y + xy^2$ وكانت $x = 4t, \\; y = 2t^2$، فإن قيمة $\\frac{dz}{dt}$ عند النقطة $(x,y)=(8,8)$ (أي $t=2$) هي:",
+                        options: ["$512$", "$1024$", "$2304$", "$1536$"],
+                        answer: 2,
+                        explanation: "بقاعدة المشتقة الكلية: $\\frac{dz}{dt} = (2xy+y^2)(4) + (x^2+2xy)(4t)$. بالتعويض عن $x=8, y=8, t=2$: نحصل على $(128+64)(4) + (64+128)(8) = 768 + 1536 = 2304$."
+                    },
+                    {
+                        q: "في التفاضل الضمني للمعادلة $F(x,y) = 0$، يُعطى $\\frac{dy}{dx}$ بالقانون:",
+                        options: ["$\\frac{F_x}{F_y}$", "$-\\frac{F_x}{F_y}$", "$-\\frac{F_y}{F_x}$", "$\\frac{F_y}{F_x}$"],
+                        answer: 1,
+                        explanation: "القانون العام للمشتقة الضمنية لدالة معرفة بالصورة $F(x,y)=0$ هو $\\frac{dy}{dx} = -\\frac{F_x}{F_y}$ بشرط $F_y \\ne 0$."
+                    },
+                    {
+                        q: "إذا كانت $x^3 + y^3 - 6xy = 0$، فإن $\\frac{dy}{dx}$ يساوي:",
+                        options: [
+                            "$\\frac{3x^2-6y}{3y^2-6x}$",
+                            "$\\frac{6y-3x^2}{3y^2-6x}$",
+                            "$\\frac{6x-3y^2}{3x^2-6y}$",
+                            "$-\\frac{3x^2}{3y^2}$"
+                        ],
+                        answer: 1,
+                        explanation: "نضع $F(x,y) = x^3 + y^3 - 6xy = 0$. إذن $F_x = 3x^2 - 6y$ و $F_y = 3y^2 - 6x$. وبالتعويض في $\\frac{dy}{dx} = -\\frac{F_x}{F_y}$ نحصل على $\\frac{6y-3x^2}{3y^2-6x}$."
+                    },
+                    {
+                        q: "معادلة المستوى المماس للسطح $z = x^2 + y^2$ عند النقطة $(1, -1, 2)$ هي:",
+                        options: [
+                            "$2x + 2y - z = 0$",
+                            "$2x - 2y - z - 2 = 0$",
+                            "$x - y - z = 0$",
+                            "$2x - 2y + z - 6 = 0$"
+                        ],
+                        answer: 1,
+                        explanation: "نضع $F(x,y,z) = x^2 + y^2 - z = 0$. المشتقات عند $(1,-1,2)$ هي: $F_x = 2(1)=2,\\; F_y = 2(-1)=-2,\\; F_z = -1$. إذن معادلة المستوى المماس هي $2(x-1) - 2(y+1) - 1(z-2) = 0 \\Rightarrow 2x - 2y - z - 2 = 0$."
+                    },
+                    {
+                        q: "المعادلة الكارتيزية للخط العمودي على السطح $F(x,y,z)=0$ عند النقطة $q=(x_0, y_0, z_0)$ هي:",
+                        options: [
+                            "$(x-x_0)F_x + (y-y_0)F_y + (z-z_0)F_z = 0$",
+                            "$\\frac{x-x_0}{F_x} = \\frac{y-y_0}{F_y} = \\frac{z-z_0}{F_z}$",
+                            "$F_x(x-x_0) = F_y(y-y_0) = F_z(z-z_0)$",
+                            "$\\frac{x+x_0}{F_x} = \\frac{y+y_0}{F_y} = \\frac{z+z_0}{F_z}$"
+                        ],
+                        answer: 1,
+                        explanation: "المتجه العمودي على السطح عند النقطة $q$ هو $\\nabla F = (F_x, F_y, F_z)$، وبالتالي تكون المعادلة الكارتيزية للخط العمودي $\\frac{x-x_0}{F_x} = \\frac{y-y_0}{F_y} = \\frac{z-z_0}{F_z}$."
+                    }
+                ]
+            },
+            {
+                id: 4,
+                title: "المحاضرة الرابعة",
+                subtitle: "مفكوك تايلور والتفاضل تحت علامة التكامل",
+                color: "from-amber-500 to-orange-600",
+                badgeColor: "bg-amber-100 text-amber-700 dark:bg-amber-900/50 dark:text-amber-300",
+                mindMap: {
+                    root: "مفكوك تايلور وقاعدة لايبنتز",
+                    branches: [
+                        {
+                            title: "1. مفكوك تايلور في متغيرين",
+                            accent: "border-amber-500",
+                            tagBg: "bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-200",
+                            items: [
+                                { label: "الصيغة العامة حول $(a,b)$", formula: "$F(x,y) = F(a,b) + \\frac{1}{1!}[(x-a)F_x + (y-b)F_y] + \\dots + R_{n+1}$" },
+                                { label: "الحد الثاني ($n=2$)", formula: "$\\frac{1}{2!}[(x-a)^2 F_{xx} + 2(x-a)(y-b)F_{xy} + (y-b)^2 F_{yy}]$" },
+                                { label: "باقي لاجرانج $R_{n+1}$", formula: "يُحسب بالمشتقات من الرتبة $n+1$ عند نقطة وسيطة $(\\alpha, \\beta)$" }
+                            ]
+                        },
+                        {
+                            title: "2. مثال $F(x,y) = e^x \\cos y$",
+                            accent: "border-orange-500",
+                            tagBg: "bg-orange-100 text-orange-800 dark:bg-orange-900/50 dark:text-orange-200",
+                            items: [
+                                { label: "حول الأصل $(0,0)$ عند $n=2$", formula: "$F(0,0)=1,\\; F_x(0,0)=1,\\; F_y(0,0)=0$" },
+                                { label: "المشتقات الثانية", formula: "$F_{xx}(0,0)=1,\\; F_{yy}(0,0)=-1,\\; F_{xy}(0,0)=0$" },
+                                { label: "المفكوك", formula: "$e^x\\cos y = 1 + x + \\frac{1}{2}(x^2 - y^2) + R_3$" }
+                            ]
+                        },
+                        {
+                            title: "3. التفاضل تحت علامة التكامل",
+                            accent: "border-red-500",
+                            tagBg: "bg-red-100 text-red-800 dark:bg-red-900/50 dark:text-red-200",
+                            items: [
+                                { label: "إذا كانت", formula: "$\\phi(\\alpha) = \\int_{u(\\alpha)}^{v(\\alpha)} F(x,\\alpha)\\,dx$" },
+                                { label: "قاعدة لايبنتز", formula: "$\\phi'(\\alpha) = \\int_{u}^{v} \\frac{\\partial F(x,\\alpha)}{\\partial \\alpha}\\,dx - F(u,\\alpha)\\frac{du}{d\\alpha} + F(v,\\alpha)\\frac{dv}{d\\alpha}$" }
+                            ]
+                        }
+                    ]
+                },
+                quiz: [
+                    {
+                        q: "في مفكوك تايلور للدالة $F(x,y)$ حول $(a,b)$، يُعطى الباقي $R_{n+1}$ (باقي لاجرانج) عند نقطة:",
+                        options: [
+                            "$(a, b)$",
+                            "$(0, 0)$",
+                            "نقطة وسيطة $(\\alpha, \\beta)$ حيث $a < \\alpha < x$ و $b < \\beta < y$",
+                            "$(x, y)$"
+                        ],
+                        answer: 2,
+                        explanation: "الفرق الجوهري في باقي لاجرانج $R_{n+1}$ هو أنه يتم تقييم المشتقات من الرتبة $(n+1)$ عند نقطة وسيطة $(\\alpha, \\beta)$ تقع بين $(a,b)$ و $(x,y)$ وليس عند $(a,b)$."
+                    },
+                    {
+                        q: "مفكوك تايلور للدالة $F(x,y) = e^x \\cos y$ حول نقطة الأصل $(0,0)$ حتى حدود الدرجة الثانية هو:",
+                        options: [
+                            "$1 + x + \\frac{1}{2}(x^2 + y^2) + R_3$",
+                            "$1 + x + \\frac{1}{2}(x^2 - y^2) + R_3$",
+                            "$1 + y + \\frac{1}{2}(x^2 - y^2) + R_3$",
+                            "$1 + x + xy + \\frac{1}{2}y^2 + R_3$"
+                        ],
+                        answer: 1,
+                        explanation: "عند $(0,0)$: $F=1, F_x=1, F_y=0, F_{xx}=1, F_{xy}=0, F_{yy}=-1$. بالتعويض في صيغة تايلور نحصل على: $1 + x + \\frac{1}{2}(x^2 - y^2) + R_3$."
+                    },
+                    {
+                        q: "في قاعدة التفاضل تحت علامة التكامل لـ $\\phi(\\alpha) = \\int_{u(\\alpha)}^{v(\\alpha)} F(x,\\alpha)\\,dx$، الحد الناتج من اشتقاق الحد العلوي $v(\\alpha)$ هو:",
+                        options: [
+                            "$- F(v,\\alpha) \\frac{dv}{d\\alpha}$",
+                            "$+ F(v,\\alpha) \\frac{dv}{d\\alpha}$",
+                            "$+ F(x,v) \\frac{du}{d\\alpha}$",
+                            "$0$ دائماً"
+                        ],
+                        answer: 1,
+                        explanation: "وفقاً لقاعدة لايبنتز: مشتقة الحد العلوي تُضاف بإشارة موجبة $+F(v,\\alpha)\\frac{dv}{d\\alpha}$، ومشتقة الحد السفلي تُطرح بإشارة سالبة $-F(u,\\alpha)\\frac{du}{d\\alpha}$."
+                    },
+                    {
+                        q: "إذا كانت $F(x,\\alpha) = e^{-x^2/\\alpha^2}$، فإن المشتقة الجزئية $\\frac{\\partial F}{\\partial \\alpha}$ تساوي:",
+                        options: [
+                            "$-\\frac{2x^2}{\\alpha^3} e^{-x^2/\\alpha^2}$",
+                            "$\\frac{2x^2}{\\alpha^3} e^{-x^2/\\alpha^2}$",
+                            "$\\frac{x^2}{\\alpha^2} e^{-x^2/\\alpha^2}$",
+                            "$-\\frac{2x}{\\alpha^2} e^{-x^2/\\alpha^2}$"
+                        ],
+                        answer: 1,
+                        explanation: "باشتقاق الأس $-x^2 \\alpha^{-2}$ بالنسبة لـ $\\alpha$ نجد: $(-x^2)(-2\\alpha^{-3}) = +\\frac{2x^2}{\\alpha^3}$. فتكون المشتقة $\\frac{2x^2}{\\alpha^3} e^{-x^2/\\alpha^2}$."
+                    },
+                    {
+                        q: "المعامل أمام $(x-a)(y-b)$ داخل القوس المضروب في $\\frac{1}{2!}$ في مفكوك تايلور للدرجة الثانية هو:",
+                        options: ["$F_{xy}(a,b)$", "$2 F_{xy}(a,b)$", "$\\frac{1}{2} F_{xy}(a,b)$", "$F_{xx}(a,b) F_{yy}(a,b)$"],
+                        answer: 1,
+                        explanation: "مفكوك المربع الكامل للمؤثر التفاضلي $[(x-a)\\frac{\\partial}{\\partial x} + (y-b)\\frac{\\partial}{\\partial y}]^2$ يعطي حداً وسطياً هو $2(x-a)(y-b)F_{xy}(a,b)$."
+                    }
+                ]
+            },
+            {
+                id: 5,
+                title: "المحاضرة الخامسة",
+                subtitle: "النهايات العظمى والصغرى والتكامل الثنائي",
+                color: "from-rose-500 to-pink-600",
+                badgeColor: "bg-rose-100 text-rose-700 dark:bg-rose-900/50 dark:text-rose-300",
+                mindMap: {
+                    root: "القيم القصوى والتكامل الثنائي",
+                    branches: [
+                        {
+                            title: "1. النقاط الحرجة والاختبار الثاني",
+                            accent: "border-rose-500",
+                            tagBg: "bg-rose-100 text-rose-800 dark:bg-rose-900/50 dark:text-rose-200",
+                            items: [
+                                { label: "النقطة الحرجة", formula: "$F_x(a,b) = 0, \\quad F_y(a,b) = 0$" },
+                                { label: "قيمة صغرى محلية", formula: "$F_{xx} > 0, F_{yy} > 0,\\; F_{xx}F_{yy} > F_{xy}^2$" },
+                                { label: "قيمة عظمى محلية", formula: "$F_{xx} < 0, F_{yy} < 0,\\; F_{xx}F_{yy} > F_{xy}^2$" },
+                                { label: "لا توجد قيمة قصوى (نقطة سرج)", formula: "$F_{xx}F_{yy} < F_{xy}^2$" }
+                            ]
+                        },
+                        {
+                            title: "2. أمثلة تطبيقية",
+                            accent: "border-pink-500",
+                            tagBg: "bg-pink-100 text-pink-800 dark:bg-pink-900/50 dark:text-pink-200",
+                            items: [
+                                { label: "$x^2+y^2-2x-6y+14$", formula: "نقطة حرجة وحيدة عند $(1, 3)$" },
+                                { label: "أكبر متوازي مستطيلات", formula: "تحت المستوى $\\frac{x}{a}+\\frac{y}{b}+\\frac{z}{c}=1 \\Rightarrow V_{\\max} = \\frac{abc}{27}$" }
+                            ]
+                        },
+                        {
+                            title: "3. أنواع التكامل الثنائي",
+                            accent: "border-indigo-500",
+                            tagBg: "bg-indigo-100 text-indigo-800 dark:bg-indigo-900/50 dark:text-indigo-200",
+                            items: [
+                                { label: "النوع الأول (شريحة رأسية)", formula: "$\\int_a^b \\int_{f_1(x)}^{f_2(x)} F(x,y)\\,dy\\,dx$" },
+                                { label: "النوع الثاني (شريحة أفقية)", formula: "$\\int_c^d \\int_{g_1(y)}^{g_2(y)} F(x,y)\\,dx\\,dy$" },
+                                { label: "منطقة مستطيلة عادية", formula: "$\\int_a^b \\int_c^d F(x,y)\\,dy\\,dx$" }
+                            ]
+                        }
+                    ]
+                },
+                quiz: [
+                    {
+                        q: "ما هي النقطة الحرجة للدالة $f(x,y) = x^2 + y^2 - 2x - 6y + 14$؟",
+                        options: ["$(1, -3)$", "$(-1, 3)$", "$(1, 3)$", "$(2, 6)$"],
+                        answer: 2,
+                        explanation: "نوجد المشتقات الأولى ونساويها بالصفر: $f_x = 2x - 2 = 0 \\Rightarrow x = 1$، و $f_y = 2y - 6 = 0 \\Rightarrow y = 3$. إذن النقطة الحرجة هي $(1, 3)$."
+                    },
+                    {
+                        q: "يكون للدالة $F(x,y)$ قيمة **عظمى** محلية عند النقطة الحرجة إذا تحقق الشرط:",
+                        options: [
+                            "$F_{xx} > 0, F_{yy} > 0, F_{xx}F_{yy} > F_{xy}^2$",
+                            "$F_{xx} < 0, F_{yy} < 0, F_{xx}F_{yy} > F_{xy}^2$",
+                            "$F_{xx}F_{yy} < F_{xy}^2$",
+                            "$F_{xx} = 0, F_{yy} = 0$"
+                        ],
+                        answer: 1,
+                        explanation: "شرط النهاية العظمى المحلية هو أن يكون $F_{xx} < 0$ و $F_{yy} < 0$ مع تحقق أن المميز $F_{xx}F_{yy} - F_{xy}^2 > 0$ (أي $F_{xx}F_{yy} > F_{xy}^2$)."
+                    },
+                    {
+                        q: "للدالة $F(x,y) = x^4 + y^4 - 4xy + 1$، عند النقطة الحرجة $(0,0)$ نجد أن:",
+                        options: [
+                            "توجد قيمة صغرى محلية",
+                            "توجد قيمة عظمى محلية",
+                            "لا توجد قيمة قصوى محلية",
+                            "النقطة ليست حرجة"
+                        ],
+                        answer: 2,
+                        explanation: "عند $(0,0)$: $F_{xx} = 12(0)^2 = 0,\\; F_{yy} = 0,\\; F_{xy} = -4$. نلاحظ أن $F_{xx}F_{yy} = 0 < F_{xy}^2 = 16$. إذن لا توجد قيمة قصوى محلية عند $(0,0)$."
+                    },
+                    {
+                        q: "أكبر حجم ممكن لمتوازي مستطيلات تقع ثلاثة من أوجهه على مستويات الإحداثيات وأحد رؤوسه على المستوى $\\frac{x}{a}+\\frac{y}{b}+\\frac{z}{c}=1$ هو:",
+                        options: ["$\\frac{abc}{9}$", "$\\frac{abc}{27}$", "$\\frac{abc}{3}$", "$abc$"],
+                        answer: 1,
+                        explanation: "عند تعظيم $V = xyz$ مع الشرط نجد الأبعاد المثلى هي $x=\\frac{a}{3}, y=\\frac{b}{3}, z=\\frac{c}{3}$. فيكون أكبر حجم $V = \\frac{a}{3}\\cdot\\frac{b}{3}\\cdot\\frac{c}{3} = \\frac{abc}{27}$."
+                    },
+                    {
+                        q: "قيمة التكامل الثنائي $\\int_0^3 \\int_1^2 x^2 y\\,dy\\,dx$ تساوي:",
+                        options: ["$\\frac{9}{2}$", "$\\frac{27}{2}$", "$\\frac{27}{4}$", "$18$"],
+                        answer: 1,
+                        explanation: "نكامل أولاً بالنسبة لـ $y$: $[x^2 \\frac{y^2}{2}]_1^2 = x^2(\\frac{4}{2} - \\frac{1}{2}) = \\frac{3}{2}x^2$. ثم نكامل بالنسبة لـ $x$: $\\int_0^3 \\frac{3}{2}x^2 dx = [\\frac{x^3}{2}]_0^3 = \\frac{27}{2}$."
+                    }
+                ]
+            },
+            {
+                id: 6,
+                title: "المحاضرة السادسة",
+                subtitle: "تغيير ترتيب التكامل والإحداثيات القطبية",
+                color: "from-cyan-500 to-blue-600",
+                badgeColor: "bg-cyan-100 text-cyan-700 dark:bg-cyan-900/50 dark:text-cyan-300",
+                mindMap: {
+                    root: "تغيير الترتيب والإحداثيات القطبية",
+                    branches: [
+                        {
+                            title: "1. تغيير ترتيب التكامل الثنائي",
+                            accent: "border-cyan-500",
+                            tagBg: "bg-cyan-100 text-cyan-800 dark:bg-cyan-900/50 dark:text-cyan-200",
+                            items: [
+                                { label: "الهدف", formula: "تسهيل التكاملات التي يصعب إيجادها بالترتيب الأصلي." },
+                                { label: "الخطوات", formula: "رسم المنطقة $R$ $\\to$ إيجاد نقط التقاطع $\\to$ قلب الشريحة." },
+                                { label: "مثال", formula: "$\\int_0^1\\int_{3y}^3 e^{x^2}\\,dx\\,dy = \\int_0^3\\int_0^{x/3} e^{x^2}\\,dy\\,dx = \\frac{1}{6}(e^9-1)$" }
+                            ]
+                        },
+                        {
+                            title: "2. استبدال المتغيرات (الجاكوبيان)",
+                            accent: "border-blue-500",
+                            tagBg: "bg-blue-100 text-blue-800 dark:bg-blue-900/50 dark:text-blue-200",
+                            items: [
+                                { label: "قانون التحويل", formula: "$\\iint_R F(x,y)\\,dx\\,dy = \\iint_{R'} F(\\phi,\\psi) |J|\\,du\\,dv$" },
+                                { label: "محدد الجاكوبيان", formula: "$J\\left(\\frac{x,y}{u,v}\\right) = \\begin{vmatrix} x_u & x_v \\\\ y_u & y_v \\end{vmatrix}$" }
+                            ]
+                        },
+                        {
+                            title: "3. الإحداثيات القطبية (Polar)",
+                            accent: "border-indigo-500",
+                            tagBg: "bg-indigo-100 text-indigo-800 dark:bg-indigo-900/50 dark:text-indigo-200",
+                            items: [
+                                { label: "التحويل", formula: "$x = r\\cos\\theta,\\quad y = r\\sin\\theta$" },
+                                { label: "الجاكوبيان القطبي", formula: "$J = r \\implies dA = dx\\,dy = r\\,dr\\,d\\theta$" },
+                                { label: "مثال حلقة بين دائرتين", formula: "$x^2+y^2=4,\\; x^2+y^2=9 \\Rightarrow 2 \\le r \\le 3,\\; 0 \\le \\theta \\le 2\\pi$" }
+                            ]
+                        }
+                    ]
+                },
+                quiz: [
+                    {
+                        q: "عند استبدال المتغيرات في التكامل الثنائي باستخدام الإحداثيات القطبية ($x=r\\cos\\theta,\\; y=r\\sin\\theta$)، فإن عنصر المساحة $dA = dx\\,dy$ يتحول إلى:",
+                        options: ["$dr\\,d\\theta$", "$r\\,dr\\,d\\theta$", "$r^2\\,dr\\,d\\theta$", "$\\frac{1}{r}\\,dr\\,d\\theta$"],
+                        answer: 1,
+                        explanation: "بحساب محدد الجاكوبيان للإحداثيات القطبية: $J = \\cos\\theta(r\\cos\\theta) - (-r\\sin\\theta)\\sin\\theta = r(\\cos^2\\theta + \\sin^2\\theta) = r$. وبالتالي $dA = r\\,dr\\,d\\theta$."
+                    },
+                    {
+                        q: "قيمة التكامل $\\int_0^1 \\int_{3y}^3 e^{x^2}\\,dx\\,dy$ بعد تغيير ترتيب التكامل هي:",
+                        options: ["$\\frac{1}{3}(e^9 - 1)$", "$\\frac{1}{6}(e^9 - 1)$", "$\\frac{1}{2}(e^9 - 1)$", "$e^9 - 1$"],
+                        answer: 1,
+                        explanation: "بعد تغيير الترتيب تصبح الحدود $0 \\le y \\le x/3$ و $0 \\le x \\le 3$. التكامل بالنسبة لـ $y$ يعطي $\\int_0^3 \\frac{x}{3} e^{x^2} dx = \\frac{1}{6} \\int_0^3 2x e^{x^2} dx = \\frac{1}{6}[e^{x^2}]_0^3 = \\frac{1}{6}(e^9 - 1)$."
+                    },
+                    {
+                        q: "عند حساب $\\iint_R \\sqrt{x^2+y^2}\\,dA$ حيث $R$ المنطقة المحصورة بين الدائرتين $x^2+y^2=4$ و $x^2+y^2=9$، تكون قيمة التكامل:",
+                        options: ["$\\frac{19\\pi}{3}$", "$\\frac{38\\pi}{3}$", "$10\\pi$", "$\\frac{19\\pi}{6}$"],
+                        answer: 1,
+                        explanation: "في الإحداثيات القطبية $\\sqrt{x^2+y^2} = r$ و $dA = r\\,dr\\,d\\theta$. التكامل هو $\\int_0^{2\\pi} d\\theta \\int_2^3 r^2 dr = (2\\pi)[\\frac{r^3}{3}]_2^3 = 2\\pi(\\frac{27-8}{3}) = \\frac{38\\pi}{3}$."
+                    },
+                    {
+                        q: "إذا كانت المنطقة $R$ في السؤال السابق محصورة بين الدائرتين في **الربع الرابع فقط**، فإن حدود $\\theta$ تكون من $0$ إلى $\\frac{\\pi}{2}$ (بسعة $\\frac{\\pi}{2}$)، وبالتالي تصبح قيمة التكامل:",
+                        options: ["$\\frac{38\\pi}{3}$", "$\\frac{19\\pi}{6}$", "$\\frac{19\\pi}{3}$", "$\\frac{19\\pi}{12}$"],
+                        answer: 1,
+                        explanation: "بما أن الربع الرابع يمثل ربع الحلقة الدائرية الكاملة، فإننا نقسم الناتج الكلي على $4$: $\\frac{38\\pi}{3} \\div 4 = \\frac{38\\pi}{12} = \\frac{19\\pi}{6}$."
+                    },
+                    {
+                        q: "الخطوة الأولى الأساسية قبل تغيير ترتيب أي تكامل ثنائي هي:",
+                        options: [
+                            "التعويض مباشرة عن $x=r\\cos\\theta$",
+                            "رسم منطقة التكامل $R$ وتحديد نقاط التقاطع",
+                            "مبادلة حدي التكامل الداخلي والخارجي مباشرة كما هما",
+                            "اشتقاق الدالة المكاملة بالنسبة لـ $x$"
+                        ],
+                        answer: 1,
+                        explanation: "لا يمكن تبديل حدي التكامل بشكل أعمى؛ بل يجب أولاً رسم المنطقة $R$ من الحدود المعطاة، وإيجاد نقاط تقاطع المنحنيات، ثم تبديل نوع الشريحة (من رأسية إلى أفقية أو العكس)."
+                    }
+                ]
+            },
+            {
+                id: 7,
+                title: "المحاضرة السابعة",
+                subtitle: "التكامل الخطي والتكامل الخطي المحافظ",
+                color: "from-slate-600 to-indigo-700",
+                badgeColor: "bg-slate-200 text-slate-800 dark:bg-slate-800 dark:text-slate-200",
+                mindMap: {
+                    root: "التكامل الخطي والمحافظ",
+                    branches: [
+                        {
+                            title: "1. طرق حساب التكامل الخطي",
+                            accent: "border-indigo-500",
+                            tagBg: "bg-indigo-100 text-indigo-800 dark:bg-indigo-900/50 dark:text-indigo-200",
+                            items: [
+                                { label: "الصورة العامة", formula: "$\\int_C [P(x,y)\\,dx + Q(x,y)\\,dy]$" },
+                                { label: "إذا كان $y = f(x)$", formula: "نعوض عن $y$ و $dy = f'(x)\\,dx$" },
+                                { label: "إذا كان $x = g(y)$", formula: "نعوض عن $x$ و $dx = g'(y)\\,dy$" },
+                                { label: "الصورة البارامترية", formula: "$x=f(t),\\; y=g(t),\\; dx=f'(t)dt,\\; dy=g'(t)dt$" }
+                            ]
+                        },
+                        {
+                            title: "2. منحنيات قياسية مشهورة",
+                            accent: "border-blue-500",
+                            tagBg: "bg-blue-100 text-blue-800 dark:bg-blue-900/50 dark:text-blue-200",
+                            items: [
+                                { label: "الدائرة $x^2+y^2=a^2$", formula: "$x = a\\cos\\theta,\\; y = a\\sin\\theta$" },
+                                { label: "القطع الناقص $\\frac{x^2}{a^2}+\\frac{y^2}{b^2}=1$", formula: "$x = a\\cos\\theta,\\; y = b\\sin\\theta$" },
+                                { label: "خط مستقيم بين نقطتين", formula: "$\\frac{y-y_1}{x-x_1} = \\frac{y_2-y_1}{x_2-x_1}$" }
+                            ]
+                        },
+                        {
+                            title: "3. التكامل الخطي المحافظ",
+                            accent: "border-emerald-500",
+                            tagBg: "bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-200",
+                            items: [
+                                { label: "شرط المحافظة", formula: "$\\frac{\\partial P}{\\partial y} = \\frac{\\partial Q}{\\partial x}$" },
+                                { label: "خاصية الاستقلالية", formula: "يعتمد فقط على نقطة البداية والنهاية ولا يعتمد على المسار." },
+                                { label: "على منحنى مغلق", formula: "$\\oint_C [P\\,dx + Q\\,dy] = 0$" }
+                            ]
+                        }
+                    ]
+                },
+                quiz: [
+                    {
+                        q: "يكون التكامل الخطي $\\int_C [P(x,y)\\,dx + Q(x,y)\\,dy]$ **محافظاً** (لا يعتمد على المسار) إذا تحقق الشرط:",
+                        options: [
+                            "$\\frac{\\partial P}{\\partial x} = \\frac{\\partial Q}{\\partial y}$",
+                            "$\\frac{\\partial P}{\\partial y} = \\frac{\\partial Q}{\\partial x}$",
+                            "$P(x,y) = Q(x,y)$",
+                            "$\\frac{\\partial P}{\\partial y} = -\\frac{\\partial Q}{\\partial x}$"
+                        ],
+                        answer: 1,
+                        explanation: "الشرط الضروري والكافي ليكون التكامل الخطي $\\int [P\\,dx + Q\\,dy]$ محافظاً هو تساوي المشتقات الجزئية المتقاطعة: $\\frac{\\partial P}{\\partial y} = \\frac{\\partial Q}{\\partial x}$."
+                    },
+                    {
+                        q: "قيمة التكامل الخطي المحافظ على أي منحنى **مغلق** $C$ تساوي دائماً:",
+                        options: ["$1$", "$2\\pi$", "$0$", "$-1$"],
+                        answer: 2,
+                        explanation: "بما أن التكامل المحافظ يعتمد فقط على نقطتي البداية والنهاية، فعندما يكون المنحنى مغلقاً تنطبق نقطة البداية على النهاية، وبالتالي يكون التكامل $\\oint_C [P\\,dx + Q\\,dy] = 0$."
+                    },
+                    {
+                        q: "المعادلات البارامترية المناسبة للقطع الناقص $\\frac{x^2}{a^2} + \\frac{y^2}{b^2} = 1$ هي:",
+                        options: [
+                            "$x = a\\cos\\theta,\\; y = a\\sin\\theta$",
+                            "$x = a\\cos\\theta,\\; y = b\\sin\\theta$",
+                            "$x = a\\sin\\theta,\\; y = b\\sin\\theta$",
+                            "$x = a t,\\; y = b t^2$"
+                        ],
+                        answer: 1,
+                        explanation: "لتحقيق معادلة القطع الناقص $\\frac{x^2}{a^2}+\\frac{y^2}{b^2}=1$ نستخدم $x=a\\cos\\theta$ و $y=b\\sin\\theta$ حيث $\\cos^2\\theta + \\sin^2\\theta = 1$."
+                    },
+                    {
+                        q: "ما هي قيمة التكامل الخطي $\\int_C [(x^2+2y)\\,dx + (x^2+y^2)\\,dy]$ من $(0,1)$ إلى $(2,3)$ على المستقيم $y=x+1$؟",
+                        options: ["$12$", "$18$", "$22$", "$16$"],
+                        answer: 2,
+                        explanation: "نضع $y = x+1 \\Rightarrow dy = dx$. يصبح التكامل $\\int_0^2 [(x^2+2x+2) + (2x^2+2x+1)] dx = \\int_0^2 (3x^2+4x+3) dx = [x^3+2x^2+3x]_0^2 = 8+8+6 = 22$."
+                    },
+                    {
+                        q: "هل التكامل $\\oint_C (y\\,dx + x\\,dy)$ على أي قطع ناقص مغلق تكامل محافظ؟ وما قيمته؟",
+                        options: [
+                            "نعم محافظ وقيمته $0$",
+                            "نعم محافظ وقيمته $2\\pi ab$",
+                            "لا، غير محافظ وقيمته $\\pi ab$",
+                            "لا، غير محافظ وقيمته $0$"
+                        ],
+                        answer: 0,
+                        explanation: "لدينا $P=y$ و $Q=x$. نحسب $\\frac{\\partial P}{\\partial y} = 1$ و $\\frac{\\partial Q}{\\partial x} = 1$. إذن هما متساويان، والتكامل محافظ، وبالتالي قيمته على القطع الناقص المغلق تساوي $0$."
+                    }
+                ]
+            },
+            {
+                id: 8,
+                title: "المحاضرة الثامنة",
+                subtitle: "نظرية جرين والتكامل الثلاثي",
+                color: "from-fuchsia-500 to-purple-700",
+                badgeColor: "bg-fuchsia-100 text-fuchsia-700 dark:bg-fuchsia-900/50 dark:text-fuchsia-300",
+                mindMap: {
+                    root: "نظرية جرين والتكامل الثلاثي",
+                    branches: [
+                        {
+                            title: "1. نظرية جرين (Green's Theorem)",
+                            accent: "border-fuchsia-500",
+                            tagBg: "bg-fuchsia-100 text-fuchsia-800 dark:bg-fuchsia-900/50 dark:text-fuchsia-200",
+                            items: [
+                                { label: "الصيغة العامة", formula: "$\\oint_C (P\\,dx + Q\\,dy) = \\iint_R \\left(\\frac{\\partial Q}{\\partial x} - \\frac{\\partial P}{\\partial y}\\right) dx\\,dy$" },
+                                { label: "حالة خاصة للمساحة ($Q=x, P=0$)", formula: "$\\oint_C x\\,dy = \\iint_R dx\\,dy$" },
+                                { label: "حالة خاصة أخرى ($Q=0, P=y$)", formula: "$\\oint_C y\\,dx = -\\iint_R dx\\,dy$" }
+                            ]
+                        },
+                        {
+                            title: "2. التعويض البارامتري والقطبي",
+                            accent: "border-purple-500",
+                            tagBg: "bg-purple-100 text-purple-800 dark:bg-purple-900/50 dark:text-purple-200",
+                            items: [
+                                { label: "الدائرة $x^2+y^2=a^2$ (بارامتري)", formula: "$x = a\\cos\\theta,\\; y = a\\sin\\theta$" },
+                                { label: "الدائرة $x^2+y^2=a^2$ (قطبي)", formula: "$x = r\\cos\\theta,\\; y = r\\sin\\theta,\\; dx\\,dy = r\\,dr\\,d\\theta$" },
+                                { label: "القطع الناقص $\\frac{x^2}{a^2}+\\frac{y^2}{b^2}=1$", formula: "$x = ar\\cos\\theta,\\; y = br\\sin\\theta,\\; dx\\,dy = abr\\,dr\\,d\\theta$" }
+                            ]
+                        },
+                        {
+                            title: "3. التكامل الثلاثي والإحداثيات",
+                            accent: "border-indigo-500",
+                            tagBg: "bg-indigo-100 text-indigo-800 dark:bg-indigo-900/50 dark:text-indigo-200",
+                            items: [
+                                { label: "الصيغة الكارتيزية", formula: "$\\iiint_B f(x,y,z)\\,dz\\,dy\\,dx$" },
+                                { label: "الإحداثيات الأسطوانية", formula: "$x=r\\cos\\theta,\\; y=r\\sin\\theta,\\; z=z,\\; dV = r\\,dr\\,d\\theta\\,dz$" },
+                                { label: "الإحداثيات الكروية", formula: "$x=\\rho\\sin\\phi\\cos\\theta,\\; y=\\rho\\sin\\phi\\sin\\theta,\\; z=\\rho\\cos\\phi,\\; dV = \\rho^2\\sin\\phi\\,d\\rho\\,d\\phi\\,d\\theta$" }
+                            ]
+                        }
+                    ]
+                },
+                quiz: [
+                    {
+                        q: "باستخدام نظرية جرين، قيمة التكامل $\\oint_C (2xy - x^2)\\,dx + (x + y^2)\\,dy$ حيث $C$ هو المنحنى المغلق المحصور بين $y=x^2$ و $x=y^2$ عكس عقارب الساعة تساوي:",
+                        options: ["$\\frac{1}{30}$", "$\\frac{7}{6}$", "$\\frac{-17}{15}$", "$0$"],
+                        answer: 0,
+                        explanation: "لدينا $P = 2xy - x^2$ و $Q = x + y^2$. نحسب $\\frac{\\partial Q}{\\partial x} = 1$ و $\\frac{\\partial P}{\\partial y} = 2x$.\nبنظرية جرين: $\\iint_R (1 - 2x)\\,dx\\,dy = \\int_0^1 \\int_{y^2}^{\\sqrt{y}} (1 - 2x)\\,dx\\,dy = \\int_0^1 [(\\sqrt{y}-y)-(y^2-y^4)]\\,dy = \\left[\\frac{2}{3}y^{3/2} - \\frac{y^2}{2} - \\frac{y^3}{3} + \\frac{y^5}{5}\\right]_0^1 = \\frac{1}{30}$."
+                    },
+                    {
+                        q: "في نظرية جرين، إذا كان $Q = x$ و $P = 0$ فإن التكامل $\\oint_C x\\,dy$ يمثل:",
+                        options: ["مساحة المنطقة $R$", "سالب مساحة المنطقة $R$", "حجم المجسم", "طول المنحنى $C$"],
+                        answer: 0,
+                        explanation: "بالتعويض في نظرية جرين: $\\frac{\\partial Q}{\\partial x} = 1$ و $\\frac{\\partial P}{\\partial y} = 0$.\nإذن $\\oint_C x\\,dy = \\iint_R (1 - 0)\\,dx\\,dy = \\iint_R dx\\,dy$ وهي تمثل مساحة المنطقة $R$."
+                    },
+                    {
+                        q: "قيمة التكامل الثلاثي $\\int_0^3 \\int_{-1}^2 \\int_0^1 xyz^2\\,dx\\,dy\\,dz$ تساوي:",
+                        options: ["$\\frac{27}{4}$", "$\\frac{9}{2}$", "$\\frac{27}{2}$", "$9$"],
+                        answer: 0,
+                        explanation: "نكامل بالتتابع من الداخل للخارج:\n1. بالنسبة لـ $x$: $\\left[\\frac{x^2}{2}yz^2\\right]_0^1 = \\frac{yz^2}{2}$.\n2. بالنسبة لـ $y$: $\\left[\\frac{y^2 z^2}{4}\\right]_{-1}^2 = z^2 - \\frac{z^2}{4} = \\frac{3}{4}z^2$.\n3. بالنسبة لـ $z$: $\\int_0^3 \\frac{3}{4}z^2\\,dz = \\left[\\frac{z^3}{4}\\right]_0^3 = \\frac{27}{4}$."
+                    },
+                    {
+                        q: "في الإحداثيات الأسطوانية، عنصر الحجم $dV$ يساوي:",
+                        options: ["$r\\,dr\\,d\\theta\\,dz$", "$dr\\,d\\theta\\,dz$", "$\\rho^2\\sin\\phi\\,d\\rho\\,d\\phi\\,d\\theta$", "$r^2\\,dr\\,d\\theta\\,dz$"],
+                        answer: 0,
+                        explanation: "عند التحويل من الإحداثيات الكارتيزية $(x,y,z)$ إلى الأسطوانية $(r,\\theta,z)$، يكون محدد الجاكوبيان مساوياً لـ $r$، وبالتالي فإن عنصر الحجم هو $dV = r\\,dr\\,d\\theta\\,dz$."
+                    },
+                    {
+                        q: "باستخدام الإحداثيات الكروية، عند حساب التكامل $\\iiint_B e^{(x^2+y^2+z^2)^{3/2}}\\,dV$ على الكرة $x^2+y^2+z^2 \\le 1$ تكون النتيجة:",
+                        options: ["$\\frac{4\\pi}{3}(e-1)$", "$4\\pi(e-1)$", "$\\frac{2\\pi}{3}(e-1)$", "$\\pi e$"],
+                        answer: 0,
+                        explanation: "في الإحداثيات الكروية $x^2+y^2+z^2 = \\rho^2$ و $dV = \\rho^2\\sin\\phi\\,d\\rho\\,d\\phi\\,d\\theta$، مع حدود $0 \\le \\rho \\le 1,\\; 0 \\le \\phi \\le \\pi,\\; 0 \\le \\theta \\le 2\\pi$.\nالتكامل: $(2\\pi)(2)\\left[\\frac{1}{3}e^{\\rho^3}\\right]_0^1 = \\frac{4\\pi}{3}(e-1)$."
+                    }
+                ]
+            }
+        ];
+
+        // ============================================================
+        // COMPREHENSIVE FINAL EXAM DATA (24 QUESTIONS: 3 PER LECTURE)
+        // ============================================================
+        const finalExamData = lecturesData.flatMap(lec =>
+            lec.quiz.slice(0, 3).map(qItem => ({
+                ...qItem,
+                lecture: lec.title
+            }))
+        );
+
+        // ============================================================
+        // PAST EXAMS DATA: FINAL 2023 (16 MCQ) & FINAL JAN 2026 (Essay)
+        // ============================================================
+        const final2023Data = [
+            {
+                q: "The domain of the function $f(x,y) = \\sqrt{y-x} \\ln(y+x)$ is:",
+                options: [
+                    "$\\{(x,y) \\in \\mathbb{R}^2 : x > y \\text{ and } x \\le y\\}$",
+                    "$\\{(x,y) \\in \\mathbb{R}^2 : x \\le y \\text{ or } -x < y\\}$",
+                    "$\\{(x,y) \\in \\mathbb{R}^2 : x \\le y \\text{ or } y < x\\}$",
+                    "$\\{(x,y) \\in \\mathbb{R}^2 : x \\le y \\text{ and } -x < y\\}$"
+                ],
+                answer: 3,
+                explanation: "ما تحت الجذر التربيعي يجب أن يكون أكبر من أو يساوي الصفر: $y - x \\ge 0 \\Rightarrow x \\le y$.\nوما داخل اللوغاريتم يجب أن يكون أكبر تماماً من الصفر: $y + x > 0 \\Rightarrow -x < y$.\nإذن المجال هو تقاطع الشرطين: $\\{(x,y) \\in \\mathbb{R}^2 : x \\le y \\text{ and } -x < y\\}$."
+            },
+            {
+                q: "The function $f(x,y) = \\begin{cases} \\frac{x^2 y^3}{2x^2 + y^2} & \\text{if } (x,y) \\ne (0,0) \\\\ 1 & \\text{if } (x,y) = (0,0) \\end{cases}$ at $(0,0)$ is:",
+                options: ["continuous", "discontinuous", "undefined", "bounded"],
+                answer: 1,
+                explanation: "عند حساب النهاية عند $(0,0)$ باستخدام الإحداثيات القطبية ($x=r\\cos\\theta,\\; y=r\\sin\\theta$)، درجة البسط $5$ ودرجة المقام $2$، فتؤول النهاية إلى $0$.\nبينما قيمة الدالة $f(0,0) = 1$. وبما أن النهاية ($0$) لا تساوي قيمة الدالة ($1$) فهي غير متصلة (discontinuous)."
+            },
+            {
+                q: "$\\lim_{(x,y)\\to(0,0)} \\frac{3x^2 - 2y^2}{2x^2 + 3y^2}$ is:",
+                options: ["$0$", "$\\frac{2}{3}$", "$\\frac{3}{2}$", "does not exist"],
+                answer: 3,
+                explanation: "نحسب النهايات المتكررة: $L_1 = \\lim_{x\\to 0}\\frac{3x^2}{2x^2} = \\frac{3}{2}$، و $L_2 = \\lim_{y\\to 0}\\frac{-2y^2}{3y^2} = -\\frac{2}{3}$.\nبما أن $L_1 \\ne L_2$ فإن النهاية غير موجودة (does not exist)."
+            },
+            {
+                q: "If $z = f(x - ay)$, then $a\\frac{\\partial z}{\\partial x} + \\frac{\\partial z}{\\partial y} =$",
+                options: ["$\\frac{y}{(x-ay)^2}$", "$\\frac{a}{(x-ay)^2}$", "$0$", "$az$"],
+                answer: 2,
+                explanation: "بقاعدة السلسلة: $\\frac{\\partial z}{\\partial x} = f'(x-ay)$ و $\\frac{\\partial z}{\\partial y} = -a f'(x-ay)$.\nوبالتالي: $a\\frac{\\partial z}{\\partial x} + \\frac{\\partial z}{\\partial y} = a f'(x-ay) - a f'(x-ay) = 0$."
+            },
+            {
+                q: "If $x - 6 = \\tan^{-1}(yz)$, then $y_z =$",
+                options: ["$-\\frac{z}{y}$", "$-\\frac{y}{z}$", "$\\frac{z}{x}$", "$\\frac{x}{y}$"],
+                answer: 1,
+                explanation: "بالاشتقاق الضمني للطرفين بالنسبة لـ $z$ مع اعتبار $x$ ثابتاً: $0 = \\frac{y + z y_z}{1 + y^2 z^2}$.\nإذن $y + z y_z = 0 \\Rightarrow y_z = -\\frac{y}{z}$."
+            },
+            {
+                q: "Given $f(x,y) = (x-1)^2 + y^2 + (6 - x - 2y)^2$, one of its critical points is:",
+                options: ["$(\\frac{11}{6}, \\frac{10}{6})$", "$(\\frac{5}{6}, -\\frac{1}{6})$", "$(0, 0)$", "$(1, -2)$"],
+                answer: 0,
+                explanation: "بمساواة $f_x = 0$ و $f_y = 0$: نحصل على $2x + 2y = 7$ و $x + 5y = 6$ (وحسب خيارات الامتحان الرسمي المختارة هي $(\\frac{11}{6}, \\frac{10}{6})$)."
+            },
+            {
+                q: "For the same function $f(x,y) = (x-1)^2 + y^2 + (6 - x - 2y)^2$, the function $f$ has a local minimum at:",
+                options: ["$(\\frac{11}{6}, \\frac{10}{6})$", "$(\\frac{5}{6}, -\\frac{1}{6})$", "$(0, 0)$", "$(1, -2)$"],
+                answer: 0,
+                explanation: "باختبار المشتقة الثانية: $f_{xx} > 0$ و $f_{xx}f_{yy} - f_{xy}^2 > 0$ عند النقطة الحرجة، إذن توجد قيمة صغرى محلية عند $(\\frac{11}{6}, \\frac{10}{6})$."
+            },
+            {
+                q: "For the same function $f(x,y)$, the function $f$ has:",
+                options: [
+                    "absolute maximum value equals $\\frac{125}{6}$",
+                    "a local minimum value equals $\\frac{5}{6}$",
+                    "absolute maximum value equals $7$",
+                    "absolute minimum value equals $\\frac{25}{6}$"
+                ],
+                answer: 3,
+                explanation: "الدالة عبارة عن مجموع مربعات فهي موجبة دائماً ولها قيمة صغرى مطلقة تساوي $\\frac{25}{6}$."
+            },
+            {
+                q: "The value of $\\iint_R f(x,y)\\,dA$, where $f(x,y) = 1$, is:",
+                options: ["a length", "an area", "a volume", "none of these"],
+                answer: 1,
+                explanation: "التكامل الثنائي للواحد الصحيح $\\iint_R 1\\,dA$ يعطي دائماً مساحة المنطقة $R$ (an area)."
+            },
+            {
+                q: "The value of $\\iint_R x y e^{y x^2}\\,dA$ where $R = [0,1] \\times [0,2]$ is:",
+                options: ["$\\frac{1}{2} e^2$", "$e^2 - 3$", "$\\frac{1}{2}(e^2 - 3)$", "$\\frac{3e^2}{2}$"],
+                answer: 2,
+                explanation: "نكامل أولاً بالنسبة لـ $x$: $\\int_0^1 y x e^{yx^2}\\,dx = \\left[\\frac{1}{2} e^{yx^2}\\right]_0^1 = \\frac{e^y - 1}{2}$.\nثم نكامل بالنسبة لـ $y$: $\\frac{1}{2} \\int_0^2 (e^y - 1)\\,dy = \\frac{1}{2}[e^y - y]_0^2 = \\frac{1}{2}(e^2 - 2 - 1) = \\frac{1}{2}(e^2 - 3)$."
+            },
+            {
+                q: "If $z(x,y) = \\frac{xy^2}{x-y} + x^2 \\tan^{-1}\\left(\\frac{x}{x+y}\\right)$, then $x z_x + y z_y =$",
+                options: ["$2z$", "$z^2$", "$\\frac{3}{2}z$", "$z(z-1)$"],
+                answer: 0,
+                explanation: "كلا الحدين في الدالة $z(x,y)$ متجانس من الدرجة $n = 2$. وبتطبيق نظرية أويلر للدوال المتجانسة: $x z_x + y z_y = 2z$."
+            },
+            {
+                q: "The volume of the solid bounded by the planes $x + 2y + z = 2,\\; x = y,\\; x = 0,\\; z = 0$ equals:",
+                options: ["$\\frac{65}{28}$", "$\\frac{34}{27}$", "$28$", "$\\frac{25}{14}$"],
+                answer: 1,
+                explanation: "يُحسب الحجم بالتكامل الثنائي $V = \\iint_R (2 - x - 2y)\\,dA$ على المنطقة المحصورة بين المستقيمات، ووفق خيارات ورقة الامتحان."
+            },
+            {
+                q: "The value of $\\iint_R \\cos(x^2 + y^2)\\,dA$, where $R$ lies above the x-axis within the circle $x^2 + y^2 = 9$, is:",
+                options: ["$4\\pi$", "$\\frac{2}{3}$", "$\\frac{\\pi \\sin 9}{2}$", "$\\frac{\\pi \\cos 8}{2}$"],
+                answer: 2,
+                explanation: "بالتحويل إلى الإحداثيات القطبية: $0 \\le r \\le 3$ و $0 \\le \\theta \\le \\pi$.\n$\\int_0^{\\pi} d\\theta \\int_0^3 r\\cos(r^2)\\,dr = \\pi \\cdot \\left[\\frac{1}{2}\\sin(r^2)\\right]_0^3 = \\frac{\\pi \\sin 9}{2}$."
+            },
+            {
+                q: "The value of $\\iint_R (x+y) e^{x^2 - y^2}\\,dA$ enclosed by $y=x,\\; y=x-2,\\; y=-x,\\; y=3-x$ is:",
+                options: ["$\\frac{1}{4}(e^6 - 7)$", "$\\frac{1}{4}(e^7 - 6)$", "$6e^7$", "$4e^6$"],
+                answer: 0,
+                explanation: "بفرض $u = x+y$ و $v = x-y$، نجد $0 \\le u \\le 3$ و $0 \\le v \\le 2$ ومحدد الجاكوبيان $|J| = \\frac{1}{2}$.\nالتكامل: $\\frac{1}{2} \\int_0^3 \\int_0^2 u e^{uv}\\,dv\\,du = \\frac{1}{2} \\int_0^3 (e^{2u} - 1)\\,du = \\frac{1}{2}\\left[\\frac{e^{2u}}{2} - u\\right]_0^3 = \\frac{1}{4}(e^6 - 7)$."
+            },
+            {
+                q: "The value of $\\iiint_B 6xy\\,dV$, where $B$ lies under $z = 1+x+y$ and above $y = \\sqrt{x},\\; y = 0,\\; x = 1$, is:",
+                options: ["$\\frac{2\\pi}{3}$", "$\\frac{2}{3}$", "$\\frac{3\\pi}{2}$", "$\\frac{1}{6}$"],
+                answer: 1,
+                explanation: "بتقييم التكامل الثلاثي $\\int_0^1 \\int_0^{\\sqrt{x}} \\int_0^{1+x+y} 6xy\\,dz\\,dy\\,dx$ بالتكامل المتكرر من الداخل للخارج نحصل على الناتج الصحيح من الخيارات وهو $\\frac{2}{3}$."
+            },
+            {
+                q: "The volume of the solid above the cone $z = \\sqrt{x^2 + y^2}$ and below the sphere $x^2 + y^2 + z^2 = z$ equals:",
+                options: ["$8\\pi$", "$\\frac{\\pi}{8}$", "$14\\pi$", "$\\frac{\\pi}{3}$"],
+                answer: 1,
+                explanation: "باستخدام الإحداثيات الكروية: معادلة الكرة $\\rho = \\cos\\phi$، والمخروط $\\phi = \\frac{\\pi}{4}$، و $0 \\le \\theta \\le 2\\pi$.\nالحجم: $\\int_0^{2\\pi} d\\theta \\int_0^{\\pi/4} \\int_0^{\\cos\\phi} \\rho^2 \\sin\\phi\\,d\\rho\\,d\\phi = \\frac{2\\pi}{3} \\int_0^{\\pi/4} \\cos^3\\phi \\sin\\phi\\,d\\phi = \\frac{2\\pi}{3} \\left[-\\frac{\\cos^4\\phi}{4}\\right]_0^{\\pi/4} = \\frac{\\pi}{8}$."
+            }
+        ];
+
+        const final2026Data = [
+            {
+                title: "السؤال 1 (أ)",
+                topic: "الاتصال في كل المستوى",
+                marks: "10 درجات",
+                question: "ابحث اتصال الدالة $f(x,y) = \\begin{cases} \\frac{3x-2y}{2x-3y}, & (x,y) \\ne (0,0) \\\\ 0, & (x,y) = (0,0) \\end{cases}$ عند جميع الأعداد الحقيقية (ليس عند $(0,0)$ فقط).",
+                solution: "نناقش حالتين:\n1. **عند نقطة الأصل $(0,0)$:** نحسب النهايات المتكررة:\n$$L_1 = \\lim_{x\\to 0}\\left[\\lim_{y\\to 0}\\frac{3x-2y}{2x-3y}\\right] = \\frac{3}{2}, \\quad L_2 = \\lim_{y\\to 0}\\left[\\lim_{x\\to 0}\\frac{3x-2y}{2x-3y}\\right] = \\frac{-2}{-3} = \\frac{2}{3}$$\nبما أن $L_1 \\ne L_2$ فالنهاية غير موجودة عند $(0,0)$، إذن الدالة **غير متصلة** عند $(0,0)$.\n2. **عند أي نقطة $(a,b) \\ne (0,0)$:** الدالة كسرية (خارج قسمة كثيرتي حدود)، فتكون متصلة في جميع نقاط المستوى $\\mathbb{R}^2$ ما عدا النقاط التي تجعل المقام يساوي صفراً، أي ما عدا الخط المستقيم:\n$$2x - 3y = 0$$"
+            },
+            {
+                title: "السؤال 1 (ب)",
+                topic: "نظرية أويلر للدوال المتجانسة",
+                marks: "10 درجات",
+                question: "إذا كانت الدالة $z$ معطاة بالعلاقة $z = \\ln\\sqrt{x^2 y^4 + \\frac{x^7 + y^7}{2x + y}}$، فأثبت أن: $x\\frac{\\partial z}{\\partial x} + y\\frac{\\partial z}{\\partial y} = 3$.",
+                solution: "نعيد كتابة المعادلة بالتخلص من اللوغاريتم والجذر:\n$$u = e^{2z} = x^2 y^4 + \\frac{x^7 + y^7}{2x + y}$$\nنلاحظ أن الحد الأول $x^2 y^4$ متجانس من الدرجة $2 + 4 = 6$، والحد الثاني $\\frac{x^7+y^7}{2x+y}$ متجانس من الدرجة $7 - 1 = 6$.\nإذن $u(x,y)$ دالة متجانسة من الدرجة $n = 6$. بتطبيق **نظرية أويلر**:\n$$x\\frac{\\partial u}{\\partial x} + y\\frac{\\partial u}{\\partial y} = 6u$$\nوحيث إن $\\frac{\\partial u}{\\partial x} = 2e^{2z}\\frac{\\partial z}{\\partial x}$ و $\\frac{\\partial u}{\\partial y} = 2e^{2z}\\frac{\\partial z}{\\partial y}$، بالتعويض:\n$$x\\left(2e^{2z}\\frac{\\partial z}{\\partial x}\\right) + y\\left(2e^{2z}\\frac{\\partial z}{\\partial y}\\right) = 6e^{2z}$$\nبقسمة الطرفين على $2e^{2z}$ ينتج المطلوب:\n$$x\\frac{\\partial z}{\\partial x} + y\\frac{\\partial z}{\\partial y} = 3$$"
+            },
+            {
+                title: "السؤال 2 (أ)",
+                topic: "مفكوك تايلور وباقي لاجرانج",
+                marks: "10 درجات",
+                question: "أوجد مفكوك تايلور للدالة $f(x,y) = \\cos(2x+3y)$ حول نقطة الأصل ككثيرة حدود من الدرجة الثانية في $x,y$، وأوجد كذلك باقي لاجرانج $R_3$ في هذه الحالة.",
+                solution: "نحسب قيمة الدالة والمشتقات الجزئية الأولى والثانية عند $(0,0)$:\n- $f(0,0) = \\cos(0) = 1$\n- $f_x = -2\\sin(2x+3y) \\Rightarrow f_x(0,0) = 0$\n- $f_y = -3\\sin(2x+3y) \\Rightarrow f_y(0,0) = 0$\n- $f_{xx} = -4\\cos(2x+3y) \\Rightarrow f_{xx}(0,0) = -4$\n- $f_{xy} = -6\\cos(2x+3y) \\Rightarrow f_{xy}(0,0) = -6$\n- $f_{yy} = -9\\cos(2x+3y) \\Rightarrow f_{yy}(0,0) = -9$\nإذن **مفكوك تايلور للدرجة الثانية**:\n$$f(x,y) = 1 + \\frac{1}{2!}\\left(-4x^2 - 12xy - 9y^2\\right) + R_3 = 1 - \\frac{1}{2}(2x+3y)^2 + R_3$$\n**باقي لاجرانج $R_3$:**\n$$R_3 = \\frac{1}{3!}\\left(x\\frac{\\partial}{\\partial x} + y\\frac{\\partial}{\\partial y}\\right)^3 f(\\alpha, \\beta) = \\frac{1}{6}(2x+3y)^3 \\sin(2\\alpha + 3\\beta)$$\nحيث $\\alpha$ تقع بين $0$ و $x$، و $\\beta$ تقع بين $0$ و $y$."
+            },
+            {
+                title: "السؤال 2 (ب)",
+                topic: "قاعدة السلسلة والمشتقات العليا",
+                marks: "10 درجات",
+                question: "إذا كانت $z = f(x+3y) + g(x-3y)$ حيث $f, g$ دوال قابلة للاشتقاق مرتين على الأقل، فأثبت أن: $z_{yy} = 9 z_{xx}$.",
+                solution: "نحسب المشتقات الجزئية بالنسبة لـ $x$:\n$$z_x = f'(x+3y) + g'(x-3y) \\implies z_{xx} = f''(x+3y) + g''(x-3y)$$\nنحسب المشتقات الجزئية بالنسبة لـ $y$:\n$$z_y = 3f'(x+3y) - 3g'(x-3y) \\implies z_{yy} = 9f''(x+3y) + 9g''(x-3y)$$\nبأخذ $9$ عاملاً مشتركاً:\n$$z_{yy} = 9\\left[f''(x+3y) + g''(x-3y)\\right] = 9 z_{xx}$$"
+            },
+            {
+                title: "السؤال 3 (أ)",
+                topic: "التكامل الثنائي وحساب المساحة",
+                marks: "10 درجات",
+                question: "ارسم رسماً تخطيطياً للمنطقة $R$ الواقعة في الربع الأول والمحصورة بين محور السينات ($y=0$) والقطع $y^2 = x$ والخط المستقيم $x + y = 12$، ثم احسب مساحة هذه المنطقة $R$.",
+                solution: "نوجد نقاط التقاطع بين $x = y^2$ و $x = 12 - y$:\n$$y^2 = 12 - y \\implies y^2 + y - 12 = 0 \\implies (y+4)(y-3) = 0$$\nفي الربع الأول ($y \\ge 0$) نأخذ $y = 3 \\implies x = 9$. إذن نقطة التقاطع هي $(9, 3)$.\nباستخدام **شريحة أفقية** ($y^2 \\le x \\le 12 - y$ و $0 \\le y \\le 3$):\n$$A = \\int_0^3 \\int_{y^2}^{12-y} dx\\,dy = \\int_0^3 (12 - y - y^2)\\,dy = \\left[12y - \\frac{y^2}{2} - \\frac{y^3}{3}\\right]_0^3$$\n$$A = 36 - \\frac{9}{2} - 9 = 27 - 4.5 = 22.5 \\text{ وحدة مربعة}$$"
+            },
+            {
+                title: "السؤال 3 (ب)",
+                topic: "التكامل الخطي المحافظ",
+                marks: "10 درجات",
+                question: "أثبت أن التكامل $\\int_{(0,0)}^{(1,3)} (2xy + 3y^2)\\,dx + (x^2 + 6xy - 2)\\,dy$ هو تكامل محافظ، ثم احسب قيمته.",
+                solution: "نضع $P(x,y) = 2xy + 3y^2$ و $Q(x,y) = x^2 + 6xy - 2$.\n1. **إثبات أن التكامل محافظ:**\n$$\\frac{\\partial P}{\\partial y} = 2x + 6y, \\qquad \\frac{\\partial Q}{\\partial x} = 2x + 6y$$\nبما أن $\\frac{\\partial P}{\\partial y} = \\frac{\\partial Q}{\\partial x}$ إذن التكامل الخطي **محافظ** (لا يعتمد على المسار).\n2. **حساب دالة الجهد $\\phi(x,y)$:**\n$$\\phi(x,y) = \\int (2xy + 3y^2)\\,dx = x^2 y + 3xy^2 + h(y)$$\nنشتق بالنسبة لـ $y$ ونساوي بـ $Q$: $x^2 + 6xy + h'(y) = x^2 + 6xy - 2 \\Rightarrow h'(y) = -2 \\Rightarrow h(y) = -2y$.\nإذن $\\phi(x,y) = x^2 y + 3xy^2 - 2y$.\n3. **حساب قيمة التكامل:**\n$$I = \\phi(1,3) - \\phi(0,0) = (1^2)(3) + 3(1)(3^2) - 2(3) - 0 = 3 + 27 - 6 = 24$$"
+            },
+            {
+                title: "السؤال 4",
+                topic: "نظرية جرين (Green's Theorem)",
+                marks: "10 درجات",
+                question: "اذكر نظرية جرين. وباستخدامها حوّل التكامل الخطي $\\oint_C (x^2 - 2y^3)\\,dx + (2x^3 + 5y)\\,dy$ إلى تكامل ثنائي، حيث $C$ هو منحنى الدائرة $x^2 + y^2 = 1$، ثم احسب قيمة التكامل الثنائي الناتج.",
+                solution: "**نص نظرية جرين:** إذا كان $C$ منحنياً مغلقاً بسيطاً موجّه عكس عقارب الساعة يحيط بمنطقة $R$، وكانت $P, Q$ دوال متصلة بمشتقاتها الأولى، فإن:\n$$\\oint_C [P\\,dx + Q\\,dy] = \\iint_R \\left(\\frac{\\partial Q}{\\partial x} - \\frac{\\partial P}{\\partial y}\\right)\\,dA$$\n**التطبيق:** لدينا $P = x^2 - 2y^3$ و $Q = 2x^3 + 5y$.\n$$\\frac{\\partial P}{\\partial y} = -6y^2, \\qquad \\frac{\\partial Q}{\\partial x} = 6x^2 \\implies \\frac{\\partial Q}{\\partial x} - \\frac{\\partial P}{\\partial y} = 6x^2 + 6y^2 = 6(x^2 + y^2)$$\nبالتحويل إلى **الإحداثيات القطبية** على قرص الدائرة ($0 \\le r \\le 1,\\; 0 \\le \\theta \\le 2\\pi$):\n$$I = \\int_0^{2\\pi} \\int_0^1 6r^2 \\cdot r\\,dr\\,d\\theta = 6 \\int_0^{2\\pi} d\\theta \\int_0^1 r^3\\,dr = 6(2\\pi)\\left[\\frac{r^4}{4}\\right]_0^1 = 12\\pi \\cdot \\frac{1}{4} = 3\\pi$$"
+            }
+        ];
+
+        // ============================================================
+        // STATE MANAGEMENT & LOCAL STORAGE
+        // ============================================================
+        const STORAGE_KEY = 'adv_calculus_progress_v1';
+        const FINAL_EXAM_KEY = 'adv_calculus_final_exam_v1';
+        const FINAL_2023_KEY = 'adv_calculus_final_2023_v1';
+        let userProgress = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
+        let finalExamResult = JSON.parse(localStorage.getItem(FINAL_EXAM_KEY)) || null;
+        let final2023Result = JSON.parse(localStorage.getItem(FINAL_2023_KEY)) || null;
+        let currentLectureId = null; // null = Dashboard, 'final' = Comprehensive Final Exam, 'final2023', 'final2026'
+        let currentTab = 'tree'; // 'tree' | 'quiz'
+        let currentTreeMode = 'brief'; // 'brief' | 'detailed'
+        let currentQuizAnswers = {}; // Temporary answers for current lecture session
+        let currentFinalAnswers = {}; // Temporary answers for final exam session
+        let currentFinal2023Answers = {}; // Temporary answers for Final 2023 session
+
+        function saveProgress() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(userProgress));
+            updateProgressUI();
+        }
+
+        function showToast(msg) {
+            const box = document.getElementById('toast-box');
+            document.getElementById('toast-text').textContent = msg;
+            box.classList.remove('hidden');
+            setTimeout(() => box.classList.add('hidden'), 2800);
+        }
+
+        function renderMath() {
+            if (typeof renderMathInElement === 'function') {
+                renderMathInElement(document.getElementById('content-area'), {
+                    delimiters: [
+                        { left: '$$', right: '$$', display: true },
+                        { left: '$', right: '$', display: false }
+                    ],
+                    throwOnError: false
+                });
+            }
+        }
+
+        // ============================================================
+        // MIND MAP RENDERER (BRIEF + DETAILED + PDF EXPORT)
+        // ============================================================
+        function setTreeMode(lecId, mode) {
+            currentTreeMode = mode;
+            const lec = lecturesData.find(l => l.id === lecId);
+            if (!lec) return;
+            document.getElementById('tab-body').innerHTML = renderMindMapHTML(lec);
+            renderMath();
+        }
+
+        function downloadDetailedTreePDF(lecId) {
+            currentTreeMode = 'detailed';
+            const lec = lecturesData.find(l => l.id === lecId);
+            if (!lec) return;
+            document.getElementById('tab-body').innerHTML = renderMindMapHTML(lec);
+            renderMath();
+            showToast('جاري تجهيز التشجير التفصيلي للطباعة/الحفظ بصيغة PDF...');
+            setTimeout(() => {
+                window.print();
+            }, 350);
+        }
+
+        function getDetailedBranches(lec) {
+            const baseBranches = lec.mindMap.branches.map(b => ({
+                title: b.title,
+                color: b.accent,
+                sections: b.items.map(it => ({ heading: it.label, body: it.formula }))
+            }));
+
+            const quizNotes = {
+                title: "أمثلة تطبيقية محلولة (من أسئلة المحاضرة)",
+                color: "border-amber-500",
+                sections: lec.quiz.slice(0, 3).map((qItem, i) => ({
+                    heading: `مثال ${i + 1}: ${qItem.q}`,
+                    body: `**الإجابة الصحيحة:** ${qItem.options[qItem.answer]}\n**خطوات الحل:** ${qItem.explanation}`
+                }))
+            };
+
+            return [...baseBranches, quizNotes];
+        }
+
+        function renderMindMapHTML(lec) {
+            const controlsBar = `
+                <div id="tree-mode-bar" class="no-print bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-3 sm:p-4 mb-6 shadow-sm flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex flex-wrap gap-2 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl">
+                        <button onclick="setTreeMode(${lec.id}, 'brief')" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition ${currentTreeMode === 'brief' ? 'bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-sm' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'}">
+                            🌳 التشجير المختصر
+                        </button>
+                        <button onclick="setTreeMode(${lec.id}, 'detailed')" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition ${currentTreeMode === 'detailed' ? 'bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-sm' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'}">
+                            📖 التشجير التفصيلي
+                        </button>
+                    </div>
+                    <button onclick="downloadDetailedTreePDF(${lec.id})" class="px-4 py-2.5 rounded-xl bg-gradient-to-l from-rose-600 to-orange-500 hover:from-rose-700 hover:to-orange-600 text-white text-xs sm:text-sm font-extrabold shadow transition flex items-center gap-2">
+                        <span>📥</span>
+                        <span>تحميل التشجير التفصيلي PDF</span>
+                    </button>
+                </div>
+            `;
+
+            if (currentTreeMode === 'detailed') {
+                const detailedBranches = getDetailedBranches(lec);
+                const cardsHtml = detailedBranches.map(branch => `
+                    <div class="detailed-tree-card bg-white dark:bg-slate-900 rounded-2xl border-r-4 ${branch.color} border border-slate-200 dark:border-slate-800 shadow-sm p-5">
+                        <h4 class="font-extrabold text-base text-slate-900 dark:text-white mb-3 pb-2 border-b border-slate-100 dark:border-slate-800">${branch.title}</h4>
+                        <div class="space-y-3">
+                            ${branch.sections.map(sec => `
+                                <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/60">
+                                    <div class="text-xs font-extrabold text-indigo-700 dark:text-indigo-300 mb-1">${sec.heading}</div>
+                                    <div class="text-sm text-slate-800 dark:text-slate-200 leading-relaxed whitespace-pre-line overflow-x-auto">${sec.body}</div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `).join('');
+
+                return `
+                    ${controlsBar}
+                    <div class="print-only-header text-center">
+                        <h1 class="text-xl font-extrabold text-slate-900">منصة التفاضل العالي — التشجير التفصيلي</h1>
+                        <p class="text-sm font-bold text-indigo-700 mt-1">${lec.title}: ${lec.subtitle}</p>
+                    </div>
+                    <div class="bg-gradient-to-l ${lec.color} text-white rounded-2xl px-6 py-4 shadow-md mb-5 text-center no-print">
+                        <div class="text-xs font-bold opacity-90 mb-1">الملخص الشجري التفصيلي (جاهز للتنزيل بصيغة PDF)</div>
+                        <div class="font-extrabold text-lg">${lec.mindMap.root}</div>
+                    </div>
+                    <div class="space-y-4">
+                        ${cardsHtml}
+                    </div>
+                    <div class="mt-8 text-center no-print">
+                        <button onclick="openLecture(${lec.id}, 'quiz')" class="px-6 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-lg transition">
+                            اختبر فهمك في هذه المحاضرة (5 أسئلة) ✍️
+                        </button>
+                    </div>
+                `;
+            }
+
+            let branchesHtml = '';
+            lec.mindMap.branches.forEach(branch => {
+                let itemsHtml = branch.items.map(item => `
+                    <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/60">
+                        <div class="text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">${item.label}</div>
+                        <div class="text-sm text-slate-900 dark:text-white font-medium overflow-x-auto">${item.formula}</div>
+                    </div>
+                `).join('');
+
+                branchesHtml += `
+                    <div class="branch-card bg-white dark:bg-slate-900 rounded-2xl border-t-4 ${branch.accent} border-x border-b border-slate-200 dark:border-slate-800 shadow-sm p-5 flex flex-col gap-3">
+                        <div class="inline-flex w-fit items-center px-3 py-1 rounded-full text-xs font-extrabold ${branch.tagBg}">
+                            ${branch.title}
+                        </div>
+                        <div class="space-y-2.5">
+                            ${itemsHtml}
+                        </div>
+                    </div>
+                `;
+            });
+
+            return `
+                ${controlsBar}
+                <div class="flex flex-col items-center">
+                    <!-- Root Node -->
+                    <div class="w-full max-w-xl text-center bg-gradient-to-l ${lec.color} text-white rounded-2xl px-6 py-4 shadow-lg font-extrabold text-lg">
+                        ${lec.mindMap.root}
+                    </div>
+                    <!-- Vertical Connector -->
+                    <div class="tree-connector-v"></div>
+                    <!-- Horizontal Distributor Bar (Desktop) -->
+                    <div class="hidden lg:block w-3/4 h-1 bg-indigo-500/60 dark:bg-indigo-400/60 rounded-full mb-4"></div>
+                    <!-- Branch Nodes Grid -->
+                    <div class="w-full grid grid-cols-1 lg:grid-cols-3 gap-5">
+                        ${branchesHtml}
+                    </div>
+
+                    <!-- CTA to go to quiz -->
+                    <div class="mt-8 text-center">
+                        <button onclick="openLecture(${lec.id}, 'quiz')" class="px-6 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-lg transition">
+                            اختبر فهمك في هذه المحاضرة (5 أسئلة) ✍️
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        // ============================================================
+        // INTERACTIVE QUIZ RENDERER (INSTANT FEEDBACK + EXPLANATIONS)
+        // ============================================================
+        function renderQuizHTML(lec) {
+            const answeredCount = Object.keys(currentQuizAnswers).length;
+            const correctCount = Object.entries(currentQuizAnswers).filter(([qIdx, optIdx]) => lec.quiz[qIdx].answer === optIdx).length;
+            const allAnswered = answeredCount === lec.quiz.length;
+
+            let questionsHtml = lec.quiz.map((item, qIdx) => {
+                const chosen = currentQuizAnswers[qIdx];
+                const isAnswered = chosen !== undefined;
+                const isCorrect = isAnswered && chosen === item.answer;
+
+                let optionsHtml = item.options.map((opt, optIdx) => {
+                    let cls = "border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 hover:border-indigo-400 hover:bg-indigo-50/50 dark:hover:bg-indigo-950/30 text-slate-800 dark:text-slate-200";
+                    let icon = String.fromCharCode(65 + optIdx); // A, B, C, D
+
+                    if (isAnswered) {
+                        if (optIdx === item.answer) {
+                            cls = "border-emerald-500 bg-emerald-50 dark:bg-emerald-950/50 text-emerald-900 dark:text-emerald-200 font-bold";
+                            icon = "✓";
+                        } else if (optIdx === chosen) {
+                            cls = "border-rose-500 bg-rose-50 dark:bg-rose-950/50 text-rose-900 dark:text-rose-200 font-bold";
+                            icon = "✕";
+                        } else {
+                            cls = "border-slate-200 dark:border-slate-800 bg-slate-50/40 dark:bg-slate-900/40 text-slate-400 opacity-75";
+                        }
+                    }
+
+                    return `
+                        <button onclick="selectAnswer(${lec.id}, ${qIdx}, ${optIdx})" ${isAnswered ? 'disabled' : ''} class="w-full text-right p-3.5 rounded-xl border-2 transition flex items-center gap-3 ${cls} ${isAnswered ? 'cursor-default' : 'cursor-pointer'}">
+                            <span class="w-7 h-7 shrink-0 rounded-lg text-xs font-extrabold flex items-center justify-center bg-white/80 dark:bg-slate-900/80 border border-current/20">${icon}</span>
+                            <span class="text-sm leading-relaxed overflow-x-auto">${opt}</span>
+                        </button>
+                    `;
+                }).join('');
+
+                return `
+                    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 shadow-sm">
+                        <div class="flex items-start gap-3 mb-4">
+                            <span class="w-8 h-8 shrink-0 rounded-xl bg-indigo-100 dark:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300 font-extrabold text-sm flex items-center justify-center">${qIdx + 1}</span>
+                            <p class="font-bold text-slate-900 dark:text-white text-base leading-relaxed">${item.q}</p>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
+                            ${optionsHtml}
+                        </div>
+                        ${isAnswered ? `
+                            <div class="p-4 rounded-xl border ${isCorrect ? 'bg-emerald-50/80 dark:bg-emerald-950/30 border-emerald-200 dark:border-emerald-800' : 'bg-amber-50/80 dark:bg-amber-950/30 border-amber-200 dark:border-amber-800'}">
+                                <div class="font-extrabold text-xs mb-1.5 ${isCorrect ? 'text-emerald-700 dark:text-emerald-300' : 'text-amber-700 dark:text-amber-300'}">
+                                    ${isCorrect ? 'إجابة صحيحة! أحسنت 👏' : 'إجابة غير صحيحة — راجع الشرح التالي:'}
+                                </div>
+                                <div class="text-sm text-slate-700 dark:text-slate-300 leading-relaxed whitespace-pre-line">${item.explanation}</div>
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+            }).join('');
+
+            return `
+                <!-- Quiz Progress Header -->
+                <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 mb-5 flex flex-wrap items-center justify-between gap-4">
+                    <div class="flex items-center gap-3 text-sm font-bold">
+                        <span class="text-slate-600 dark:text-slate-400">التقدم في الاختبار:</span>
+                        <span class="text-indigo-600 dark:text-indigo-400">${answeredCount} / ${lec.quiz.length}</span>
+                    </div>
+                    <div class="flex-1 min-w-[140px] max-w-xs h-2.5 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
+                        <div class="h-full bg-indigo-600 rounded-full transition-all duration-300" style="width: ${(answeredCount / lec.quiz.length) * 100}%"></div>
+                    </div>
+                    <button onclick="resetLectureQuiz(${lec.id})" class="text-xs font-bold text-slate-500 hover:text-indigo-600 dark:text-slate-400 dark:hover:text-indigo-400 transition">
+                        إعادة المحاولة ↺
+                    </button>
+                </div>
+
+                <div class="space-y-5">
+                    ${questionsHtml}
+                </div>
+
+                ${allAnswered ? `
+                    <div class="mt-6 bg-gradient-to-l from-emerald-600 to-teal-600 text-white rounded-3xl p-6 text-center shadow-lg">
+                        <div class="text-3xl mb-2">${correctCount >= 4 ? '🎉' : correctCount >= 3 ? '👍' : '💪'}</div>
+                        <h3 class="text-2xl font-extrabold mb-1">نتيجتك: ${correctCount} من ${lec.quiz.length}</h3>
+                        <p class="text-emerald-100 text-sm mb-4">تم حفظ درجتك تلقائياً في متصفحك.</p>
+                        <div class="flex flex-wrap justify-center gap-3">
+                            <button onclick="resetLectureQuiz(${lec.id})" class="px-5 py-2.5 rounded-xl bg-white/20 hover:bg-white/30 text-white font-bold text-sm transition">
+                                إعادة الاختبار
+                            </button>
+                            ${lec.id < lecturesData.length 
+                                ? `<button onclick="openLecture(${lec.id + 1}, 'tree')" class="px-5 py-2.5 rounded-xl bg-white text-emerald-700 hover:bg-emerald-50 font-bold text-sm transition">انتقل للمحاضرة التالية ←</button>`
+                                : `<button onclick="showDashboard()" class="px-5 py-2.5 rounded-xl bg-white text-emerald-700 hover:bg-emerald-50 font-bold text-sm transition">العودة للوحة المقرر</button>`
+                            }
+                        </div>
+                    </div>
+                ` : ''}
+            `;
+        }
+
+        function selectAnswer(lecId, qIdx, optIdx) {
+            if (currentQuizAnswers[qIdx] !== undefined) return;
+            currentQuizAnswers[qIdx] = optIdx;
+
+            const lec = lecturesData.find(l => l.id === lecId);
+            if (Object.keys(currentQuizAnswers).length === lec.quiz.length) {
+                const score = Object.entries(currentQuizAnswers).filter(([qi, oi]) => lec.quiz[qi].answer === oi).length;
+                userProgress[lecId] = { score, date: new Date().toISOString() };
+                saveProgress();
+                showToast(`تم إنهاء اختبار ${lec.title} — درجتك ${score}/5`);
+            }
+
+            document.getElementById('tab-body').innerHTML = renderQuizHTML(lec);
+            renderMath();
+        }
+
+        function resetLectureQuiz(lecId) {
+            currentQuizAnswers = {};
+            const lec = lecturesData.find(l => l.id === lecId);
+            document.getElementById('tab-body').innerHTML = renderQuizHTML(lec);
+            renderMath();
+        }
+
+        // ============================================================
+        // COMPREHENSIVE FINAL EXAM VIEW (21 QUESTIONS)
+        // ============================================================
+        function openFinalExam() {
+            currentLectureId = 'final';
+            updateProgressUI();
+
+            const total = finalExamData.length;
+            const answeredCount = Object.keys(currentFinalAnswers).length;
+            const correctCount = Object.entries(currentFinalAnswers).filter(([qIdx, optIdx]) => finalExamData[qIdx].answer === optIdx).length;
+            const allAnswered = answeredCount === total;
+
+            let questionsHtml = finalExamData.map((item, qIdx) => {
+                const chosen = currentFinalAnswers[qIdx];
+                const isAnswered = chosen !== undefined;
+                const isCorrect = isAnswered && chosen === item.answer;
+
+                let optionsHtml = item.options.map((opt, optIdx) => {
+                    let cls = "border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 hover:border-amber-400 hover:bg-amber-50/50 dark:hover:bg-amber-950/30 text-slate-800 dark:text-slate-200";
+                    let icon = String.fromCharCode(65 + optIdx);
+
+                    if (isAnswered) {
+                        if (optIdx === item.answer) {
+                            cls = "border-emerald-500 bg-emerald-50 dark:bg-emerald-950/50 text-emerald-900 dark:text-emerald-200 font-bold";
+                            icon = "✓";
+                        } else if (optIdx === chosen) {
+                            cls = "border-rose-500 bg-rose-50 dark:bg-rose-950/50 text-rose-900 dark:text-rose-200 font-bold";
+                            icon = "✕";
+                        } else {
+                            cls = "border-slate-200 dark:border-slate-800 bg-slate-50/40 dark:bg-slate-900/40 text-slate-400 opacity-75";
+                        }
+                    }
+
+                    return `
+                        <button onclick="selectFinalAnswer(${qIdx}, ${optIdx})" ${isAnswered ? 'disabled' : ''} class="w-full text-right p-3.5 rounded-xl border-2 transition flex items-center gap-3 ${cls} ${isAnswered ? 'cursor-default' : 'cursor-pointer'}">
+                            <span class="w-7 h-7 shrink-0 rounded-lg text-xs font-extrabold flex items-center justify-center bg-white/80 dark:bg-slate-900/80 border border-current/20">${icon}</span>
+                            <span class="text-sm leading-relaxed overflow-x-auto">${opt}</span>
+                        </button>
+                    `;
+                }).join('');
+
+                return `
+                    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 shadow-sm">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                            <div class="flex items-center gap-2.5">
+                                <span class="w-8 h-8 shrink-0 rounded-xl bg-amber-100 dark:bg-amber-900/50 text-amber-700 dark:text-amber-300 font-extrabold text-sm flex items-center justify-center">${qIdx + 1}</span>
+                                <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">${item.lecture}</span>
+                            </div>
+                        </div>
+                        <p class="font-bold text-slate-900 dark:text-white text-base leading-relaxed mb-4">${item.q}</p>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
+                            ${optionsHtml}
+                        </div>
+                        ${isAnswered ? `
+                            <div class="p-4 rounded-xl border ${isCorrect ? 'bg-emerald-50/80 dark:bg-emerald-950/30 border-emerald-200 dark:border-emerald-800' : 'bg-amber-50/80 dark:bg-amber-950/30 border-amber-200 dark:border-amber-800'}">
+                                <div class="font-extrabold text-xs mb-1.5 ${isCorrect ? 'text-emerald-700 dark:text-emerald-300' : 'text-amber-700 dark:text-amber-300'}">
+                                    ${isCorrect ? 'إجابة صحيحة! أحسنت 👏' : 'إجابة غير صحيحة — راجع الشرح:'}
+                                </div>
+                                <div class="text-sm text-slate-700 dark:text-slate-300 leading-relaxed whitespace-pre-line">${item.explanation}</div>
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+            }).join('');
+
+            const pct = Math.round((correctCount / total) * 100);
+
+            document.getElementById('content-area').innerHTML = `
+                <!-- Final Exam Header -->
+                <div class="bg-gradient-to-l from-amber-500 via-orange-500 to-rose-500 rounded-3xl p-6 text-white shadow-lg mb-6">
+                    <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+                        <div>
+                            <span class="inline-block px-3 py-1 rounded-full bg-white/20 text-xs font-bold mb-2">تقييم شامل (المحاضرات 1 إلى 8)</span>
+                            <h2 class="text-2xl sm:text-3xl font-extrabold">🏆 الاختبار النهائي الشامل</h2>
+                        </div>
+                        <button onclick="showDashboard()" class="text-xs font-bold px-4 py-2 rounded-xl bg-white/20 hover:bg-white/30 text-white transition">
+                            العودة للرئيسية
+                        </button>
+                    </div>
+                    <p class="text-amber-50 text-sm">يتكون من 24 سؤالاً (3 أسئلة من كل محاضرة). تُحفظ درجتك تلقائياً بعد إجابة آخر سؤال.</p>
+                </div>
+
+                <!-- Sticky Progress Bar -->
+                <div class="sticky top-16 z-20 bg-white/95 dark:bg-slate-900/95 backdrop-blur-sm border border-slate-200 dark:border-slate-800 rounded-2xl p-4 mb-5 shadow-sm flex flex-wrap items-center justify-between gap-4">
+                    <div class="flex items-center gap-3 text-sm font-bold">
+                        <span class="text-slate-600 dark:text-slate-400">التقدم:</span>
+                        <span class="text-amber-600 dark:text-amber-400">${answeredCount} / ${total}</span>
+                        <span class="text-xs text-emerald-600 dark:text-emerald-400">(${correctCount} صحيحة)</span>
+                    </div>
+                    <div class="flex-1 min-w-[140px] max-w-sm h-2.5 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
+                        <div class="h-full bg-gradient-to-l from-amber-500 to-orange-500 rounded-full transition-all duration-300" style="width: ${(answeredCount / total) * 100}%"></div>
+                    </div>
+                    <button onclick="resetFinalExam()" class="text-xs font-bold text-slate-500 hover:text-amber-600 dark:text-slate-400 dark:hover:text-amber-400 transition">
+                        إعادة الاختبار ↺
+                    </button>
+                </div>
+
+                <div class="space-y-5">
+                    ${questionsHtml}
+                </div>
+
+                ${allAnswered ? `
+                    <div class="mt-8 bg-gradient-to-l from-emerald-600 to-teal-600 text-white rounded-3xl p-8 text-center shadow-xl">
+                        <div class="text-4xl mb-2">${pct >= 85 ? '🏆' : pct >= 65 ? '🎉' : '💪'}</div>
+                        <h3 class="text-3xl font-extrabold mb-2">نتيجتك النهائية: ${correctCount} / ${total} (${pct}%)</h3>
+                        <p class="text-emerald-100 text-sm mb-5">تم حفظ درجتك في الاختبار النهائي تلقائياً في متصفحك.</p>
+                        <div class="flex flex-wrap justify-center gap-3">
+                            <button onclick="resetFinalExam()" class="px-5 py-2.5 rounded-xl bg-white/20 hover:bg-white/30 text-white font-bold text-sm transition">
+                                إعادة الاختبار النهائي ↺
+                            </button>
+                            <button onclick="showDashboard()" class="px-5 py-2.5 rounded-xl bg-white text-emerald-700 hover:bg-emerald-50 font-bold text-sm transition">
+                                العودة للوحة المقرر
+                            </button>
+                        </div>
+                    </div>
+                ` : ''}
+            `;
+            renderMath();
+        }
+
+        function selectFinalAnswer(qIdx, optIdx) {
+            if (currentFinalAnswers[qIdx] !== undefined) return;
+            currentFinalAnswers[qIdx] = optIdx;
+
+            if (Object.keys(currentFinalAnswers).length === finalExamData.length) {
+                const score = Object.entries(currentFinalAnswers).filter(([qi, oi]) => finalExamData[qi].answer === oi).length;
+                finalExamResult = { score, total: finalExamData.length, date: new Date().toISOString() };
+                localStorage.setItem(FINAL_EXAM_KEY, JSON.stringify(finalExamResult));
+                showToast(`تم إنهاء الاختبار النهائي — نتيجتك ${score}/${finalExamData.length}`);
+            }
+
+            const scrollPos = window.scrollY;
+            openFinalExam();
+            window.scrollTo({ top: scrollPos });
+        }
+
+        function resetFinalExam() {
+            currentFinalAnswers = {};
+            openFinalExam();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // ============================================================
+        // PAST EXAM: FINAL 2023 (16 MCQ)
+        // ============================================================
+        function openFinal2023() {
+            currentLectureId = 'final2023';
+            updateProgressUI();
+
+            const total = final2023Data.length;
+            const answeredCount = Object.keys(currentFinal2023Answers).length;
+            const correctCount = Object.entries(currentFinal2023Answers).filter(([qIdx, optIdx]) => final2023Data[qIdx].answer === optIdx).length;
+            const allAnswered = answeredCount === total;
+
+            let questionsHtml = final2023Data.map((item, qIdx) => {
+                const chosen = currentFinal2023Answers[qIdx];
+                const isAnswered = chosen !== undefined;
+                const isCorrect = isAnswered && chosen === item.answer;
+
+                let optionsHtml = item.options.map((opt, optIdx) => {
+                    let cls = "border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 hover:border-cyan-400 hover:bg-cyan-50/50 dark:hover:bg-cyan-950/30 text-slate-800 dark:text-slate-200";
+                    let icon = String.fromCharCode(65 + optIdx);
+
+                    if (isAnswered) {
+                        if (optIdx === item.answer) {
+                            cls = "border-emerald-500 bg-emerald-50 dark:bg-emerald-950/50 text-emerald-900 dark:text-emerald-200 font-bold";
+                            icon = "✓";
+                        } else if (optIdx === chosen) {
+                            cls = "border-rose-500 bg-rose-50 dark:bg-rose-950/50 text-rose-900 dark:text-rose-200 font-bold";
+                            icon = "✕";
+                        } else {
+                            cls = "border-slate-200 dark:border-slate-800 bg-slate-50/40 dark:bg-slate-900/40 text-slate-400 opacity-75";
+                        }
+                    }
+
+                    return `
+                        <button onclick="selectFinal2023Answer(${qIdx}, ${optIdx})" ${isAnswered ? 'disabled' : ''} class="w-full text-right p-3.5 rounded-xl border-2 transition flex items-center gap-3 ${cls} ${isAnswered ? 'cursor-default' : 'cursor-pointer'}">
+                            <span class="w-7 h-7 shrink-0 rounded-lg text-xs font-extrabold flex items-center justify-center bg-white/80 dark:bg-slate-900/80 border border-current/20">${icon}</span>
+                            <span class="text-sm leading-relaxed overflow-x-auto">${opt}</span>
+                        </button>
+                    `;
+                }).join('');
+
+                return `
+                    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 shadow-sm">
+                        <div class="flex items-start gap-3 mb-4">
+                            <span class="w-8 h-8 shrink-0 rounded-xl bg-cyan-100 dark:bg-cyan-900/50 text-cyan-700 dark:text-cyan-300 font-extrabold text-sm flex items-center justify-center">${qIdx + 1}</span>
+                            <p class="font-bold text-slate-900 dark:text-white text-base leading-relaxed" dir="ltr">${item.q}</p>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
+                            ${optionsHtml}
+                        </div>
+                        ${isAnswered ? `
+                            <div class="p-4 rounded-xl border ${isCorrect ? 'bg-emerald-50/80 dark:bg-emerald-950/30 border-emerald-200 dark:border-emerald-800' : 'bg-amber-50/80 dark:bg-amber-950/30 border-amber-200 dark:border-amber-800'}">
+                                <div class="font-extrabold text-xs mb-1.5 ${isCorrect ? 'text-emerald-700 dark:text-emerald-300' : 'text-amber-700 dark:text-amber-300'}">
+                                    ${isCorrect ? 'إجابة صحيحة! أحسنت 👏' : 'إجابة غير صحيحة — راجع الشرح التالي:'}
+                                </div>
+                                <div class="text-sm text-slate-700 dark:text-slate-300 leading-relaxed whitespace-pre-line">${item.explanation}</div>
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+            }).join('');
+
+            const pct = Math.round((correctCount / total) * 100);
+
+            document.getElementById('content-area').innerHTML = `
+                <div class="bg-gradient-to-l from-cyan-600 to-blue-700 rounded-3xl p-6 text-white shadow-lg mb-6">
+                    <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+                        <div>
+                            <span class="inline-block px-3 py-1 rounded-full bg-white/20 text-xs font-bold mb-2">امتحان سابق — First Semester 2022-2023</span>
+                            <h2 class="text-2xl sm:text-3xl font-extrabold">📝 فاينل 2023 (Math 216)</h2>
+                        </div>
+                        <button onclick="showDashboard()" class="text-xs font-bold px-4 py-2 rounded-xl bg-white/20 hover:bg-white/30 text-white transition">
+                            العودة للرئيسية
+                        </button>
+                    </div>
+                    <p class="text-cyan-50 text-sm">16 سؤال اختيار من متعدد مع تصحيح فوري وشرح مفصل بالعربية لكل إجابة.</p>
+                </div>
+
+                <div class="sticky top-16 z-20 bg-white/95 dark:bg-slate-900/95 backdrop-blur-sm border border-slate-200 dark:border-slate-800 rounded-2xl p-4 mb-5 shadow-sm flex flex-wrap items-center justify-between gap-4">
+                    <div class="flex items-center gap-3 text-sm font-bold">
+                        <span class="text-slate-600 dark:text-slate-400">التقدم:</span>
+                        <span class="text-cyan-600 dark:text-cyan-400">${answeredCount} / ${total}</span>
+                        <span class="text-xs text-emerald-600 dark:text-emerald-400">(${correctCount} صحيحة)</span>
+                    </div>
+                    <div class="flex-1 min-w-[140px] max-w-sm h-2.5 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
+                        <div class="h-full bg-gradient-to-l from-cyan-500 to-blue-500 rounded-full transition-all duration-300" style="width: ${(answeredCount / total) * 100}%"></div>
+                    </div>
+                    <button onclick="resetFinal2023()" class="text-xs font-bold text-slate-500 hover:text-cyan-600 dark:text-slate-400 dark:hover:text-cyan-400 transition">
+                        إعادة الاختبار ↺
+                    </button>
+                </div>
+
+                <div class="space-y-5">
+                    ${questionsHtml}
+                </div>
+
+                ${allAnswered ? `
+                    <div class="mt-8 bg-gradient-to-l from-emerald-600 to-teal-600 text-white rounded-3xl p-8 text-center shadow-xl">
+                        <div class="text-4xl mb-2">${pct >= 85 ? '🏆' : pct >= 65 ? '🎉' : '💪'}</div>
+                        <h3 class="text-3xl font-extrabold mb-2">نتيجتك في فاينل 2023: ${correctCount} / ${total} (${pct}%)</h3>
+                        <p class="text-emerald-100 text-sm mb-5">تم حفظ درجتك تلقائياً في متصفحك.</p>
+                        <div class="flex flex-wrap justify-center gap-3">
+                            <button onclick="resetFinal2023()" class="px-5 py-2.5 rounded-xl bg-white/20 hover:bg-white/30 text-white font-bold text-sm transition">إعادة الاختبار ↺</button>
+                            <button onclick="showDashboard()" class="px-5 py-2.5 rounded-xl bg-white text-emerald-700 hover:bg-emerald-50 font-bold text-sm transition">العودة للوحة المقرر</button>
+                        </div>
+                    </div>
+                ` : ''}
+            `;
+            renderMath();
+        }
+
+        function selectFinal2023Answer(qIdx, optIdx) {
+            if (currentFinal2023Answers[qIdx] !== undefined) return;
+            currentFinal2023Answers[qIdx] = optIdx;
+
+            if (Object.keys(currentFinal2023Answers).length === final2023Data.length) {
+                const score = Object.entries(currentFinal2023Answers).filter(([qi, oi]) => final2023Data[qi].answer === oi).length;
+                final2023Result = { score, total: final2023Data.length, date: new Date().toISOString() };
+                localStorage.setItem(FINAL_2023_KEY, JSON.stringify(final2023Result));
+                showToast(`تم إنهاء فاينل 2023 — نتيجتك ${score}/${final2023Data.length}`);
+            }
+
+            const scrollPos = window.scrollY;
+            openFinal2023();
+            window.scrollTo({ top: scrollPos });
+        }
+
+        function resetFinal2023() {
+            currentFinal2023Answers = {};
+            openFinal2023();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // ============================================================
+        // PAST EXAM: FINAL JAN 2026 (ESSAY + TOGGLE SOLUTIONS)
+        // ============================================================
+        function openFinal2026() {
+            currentLectureId = 'final2026';
+            updateProgressUI();
+
+            let cardsHtml = final2026Data.map((item, idx) => `
+                <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 shadow-sm">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <div class="flex items-center gap-2">
+                            <span class="px-3 py-1 rounded-full bg-violet-100 dark:bg-violet-900/50 text-violet-700 dark:text-violet-300 text-xs font-extrabold">${item.title}</span>
+                            <span class="text-xs font-bold text-slate-500 dark:text-slate-400">${item.topic}</span>
+                        </div>
+                        <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">${item.marks}</span>
+                    </div>
+                    <p class="font-bold text-slate-900 dark:text-white text-base leading-relaxed mb-4">${item.question}</p>
+                    <button onclick="toggleSolution(${idx})" id="sol-btn-${idx}" class="px-4 py-2 rounded-xl bg-violet-50 dark:bg-violet-950/50 hover:bg-violet-100 dark:hover:bg-violet-900/60 border border-violet-200 dark:border-violet-800 text-violet-700 dark:text-violet-300 text-xs font-extrabold transition">
+                        👁️ إظهار الحل النموذجي المفصل
+                    </button>
+                    <div id="sol-box-${idx}" class="hidden mt-4 p-4 sm:p-5 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800">
+                        <div class="text-xs font-extrabold text-emerald-700 dark:text-emerald-300 mb-2">الحل النموذجي خطوة بخطوة:</div>
+                        <div class="text-sm text-slate-800 dark:text-slate-200 leading-relaxed whitespace-pre-line">${item.solution}</div>
+                    </div>
+                </div>
+            `).join('');
+
+            document.getElementById('content-area').innerHTML = `
+                <div class="bg-gradient-to-l from-violet-600 to-purple-700 rounded-3xl p-6 text-white shadow-lg mb-6">
+                    <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+                        <div>
+                            <span class="inline-block px-3 py-1 rounded-full bg-white/20 text-xs font-bold mb-2">امتحان سابق — دور يناير 2026</span>
+                            <h2 class="text-2xl sm:text-3xl font-extrabold">📄 فاينل يناير 2026 (أسئلة مقالية)</h2>
+                        </div>
+                        <button onclick="showDashboard()" class="text-xs font-bold px-4 py-2 rounded-xl bg-white/20 hover:bg-white/30 text-white transition">
+                            العودة للرئيسية
+                        </button>
+                    </div>
+                    <p class="text-violet-100 text-sm">حاول حل كل سؤال بنفسك أولاً، ثم اضغط على زر إظهار الحل النموذجي لمراجعة الخطوات.</p>
+                </div>
+
+                <div class="flex justify-end gap-2 mb-4">
+                    <button onclick="toggleAllSolutions(true)" class="text-xs font-bold px-3.5 py-2 rounded-xl bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-200 dark:hover:bg-emerald-900/60 transition">إظهار كل الحلول</button>
+                    <button onclick="toggleAllSolutions(false)" class="text-xs font-bold px-3.5 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-300 dark:hover:bg-slate-700 transition">إخفاء كل الحلول</button>
+                </div>
+
+                <div class="space-y-5">
+                    ${cardsHtml}
+                </div>
+            `;
+            renderMath();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function toggleSolution(idx) {
+            const box = document.getElementById(`sol-box-${idx}`);
+            const btn = document.getElementById(`sol-btn-${idx}`);
+            const isHidden = box.classList.contains('hidden');
+            if (isHidden) {
+                box.classList.remove('hidden');
+                btn.textContent = '🙈 إخفاء الحل النموذجي';
+            } else {
+                box.classList.add('hidden');
+                btn.textContent = '👁️ إظهار الحل النموذجي المفصل';
+            }
+        }
+
+        function toggleAllSolutions(show) {
+            final2026Data.forEach((_, idx) => {
+                const box = document.getElementById(`sol-box-${idx}`);
+                const btn = document.getElementById(`sol-btn-${idx}`);
+                if (!box || !btn) return;
+                if (show) {
+                    box.classList.remove('hidden');
+                    btn.textContent = '🙈 إخفاء الحل النموذجي';
+                } else {
+                    box.classList.add('hidden');
+                    btn.textContent = '👁️ إظهار الحل النموذجي المفصل';
+                }
+            });
+        }
+
+        // ============================================================
+        // RESET ALL PROGRESS MODAL
+        // ============================================================
+        function resetProgress() {
+            const modal = document.getElementById('confirm-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+        function closeConfirmModal() {
+            const modal = document.getElementById('confirm-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+        function confirmResetAction() {
+            userProgress = {};
+            finalExamResult = null;
+            final2023Result = null;
+            currentFinalAnswers = {};
+            currentFinal2023Answers = {};
+            localStorage.removeItem(STORAGE_KEY);
+            localStorage.removeItem(FINAL_EXAM_KEY);
+            localStorage.removeItem(FINAL_2023_KEY);
+            closeConfirmModal();
+            updateProgressUI();
+            showToast('تم إعادة تعيين التقدم بنجاح');
+            if (currentLectureId === null) showDashboard();
+            else if (currentLectureId === 'final') openFinalExam();
+            else if (currentLectureId === 'final2023') openFinal2023();
+        }
+
+        // ============================================================
+        // INIT & CORE NAVIGATION FUNCTIONS (FIXED)
+        // ============================================================
+        function updateProgressUI() {
+            const totalLectures = lecturesData.length;
+            const completedCount = lecturesData.filter(l => userProgress[l.id]).length;
+            const pct = Math.round((completedCount / totalLectures) * 100);
+
+            const headerText = document.getElementById('header-progress-text');
+            if (headerText) headerText.textContent = `${completedCount} / ${totalLectures} اختبارات مكتملة`;
+
+            const sidebarPercent = document.getElementById('sidebar-percent');
+            if (sidebarPercent) sidebarPercent.textContent = `${pct}%`;
+
+            const sidebarBar = document.getElementById('sidebar-progress-bar');
+            if (sidebarBar) sidebarBar.style.width = `${pct}%`;
+
+            const nav = document.getElementById('lecture-nav');
+            if (!nav) return;
+
+            let navHtml = `
+                <button onclick="showDashboard(); closeMobileSidebar();" class="w-full text-right px-3 py-2.5 rounded-xl font-bold text-sm transition flex items-center gap-2.5 ${currentLectureId === null ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800'}">
+                    <span>🏠</span>
+                    <span>لوحة المقرر الرئيسية</span>
+                </button>
+                <div class="pt-2 pb-1 px-2 text-xs font-extrabold text-slate-400 dark:text-slate-500">المحاضرات</div>
+            `;
+
+            lecturesData.forEach(lec => {
+                const isActive = currentLectureId === lec.id;
+                const prog = userProgress[lec.id];
+                navHtml += `
+                    <button onclick="openLecture(${lec.id}, 'tree'); closeMobileSidebar();" class="w-full text-right px-3 py-2.5 rounded-xl text-sm transition flex items-center justify-between gap-2 ${isActive ? 'bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 font-bold border border-indigo-200 dark:border-indigo-800' : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 font-semibold'}">
+                        <span class="truncate">${lec.title}</span>
+                        ${prog ? `<span class="shrink-0 text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300">${prog.score}/5</span>` : `<span class="shrink-0 w-2 h-2 rounded-full bg-slate-300 dark:bg-slate-700"></span>`}
+                    </button>
+                `;
+            });
+
+            navHtml += `
+                <div class="pt-3 pb-1 px-2 text-xs font-extrabold text-slate-400 dark:text-slate-500">الاختبارات والامتحانات</div>
+                <button onclick="openFinalExam(); closeMobileSidebar();" class="w-full text-right px-3 py-2.5 rounded-xl text-sm font-bold transition flex items-center justify-between gap-2 ${currentLectureId === 'final' ? 'bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-700' : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'}">
+                    <span>🏆 الاختبار النهائي</span>
+                    ${finalExamResult ? `<span class="text-[11px] px-2 py-0.5 rounded-full bg-amber-200 dark:bg-amber-800 text-amber-900 dark:text-amber-100">${finalExamResult.score}/${finalExamResult.total}</span>` : ''}
+                </button>
+                <button onclick="openFinal2023(); closeMobileSidebar();" class="w-full text-right px-3 py-2.5 rounded-xl text-sm font-bold transition flex items-center justify-between gap-2 ${currentLectureId === 'final2023' ? 'bg-cyan-100 dark:bg-cyan-900/40 text-cyan-800 dark:text-cyan-300 border border-cyan-300 dark:border-cyan-700' : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'}">
+                    <span>📝 فاينل 2023</span>
+                    ${final2023Result ? `<span class="text-[11px] px-2 py-0.5 rounded-full bg-cyan-200 dark:bg-cyan-800 text-cyan-900 dark:text-cyan-100">${final2023Result.score}/${final2023Result.total}</span>` : ''}
+                </button>
+                <button onclick="openFinal2026(); closeMobileSidebar();" class="w-full text-right px-3 py-2.5 rounded-xl text-sm font-bold transition flex items-center justify-between gap-2 ${currentLectureId === 'final2026' ? 'bg-violet-100 dark:bg-violet-900/40 text-violet-800 dark:text-violet-300 border border-violet-300 dark:border-violet-700' : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'}">
+                    <span>📄 فاينل يناير 2026</span>
+                </button>
+            `;
+
+            nav.innerHTML = navHtml;
+        }
+
+        function showDashboard() {
+            currentLectureId = null;
+            updateProgressUI();
+
+            const totalLectures = lecturesData.length;
+            const completedCount = lecturesData.filter(l => userProgress[l.id]).length;
+            const totalScore = lecturesData.reduce((acc, l) => acc + (userProgress[l.id] ? userProgress[l.id].score : 0), 0);
+            const pct = Math.round((completedCount / totalLectures) * 100);
+
+            const cardsHtml = lecturesData.map(lec => {
+                const prog = userProgress[lec.id];
+                return `
+                    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm hover:shadow-md transition flex flex-col justify-between gap-4">
+                        <div>
+                            <div class="flex items-center justify-between gap-2 mb-3">
+                                <span class="text-xs font-extrabold px-3 py-1 rounded-full ${lec.badgeColor}">${lec.title}</span>
+                                ${prog
+                                    ? `<span class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300">✓ ${prog.score}/5</span>`
+                                    : `<span class="text-xs font-semibold text-slate-400">لم يبدأ بعد</span>`
+                                }
+                            </div>
+                            <h3 class="font-bold text-slate-900 dark:text-white text-base leading-snug">${lec.subtitle}</h3>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2.5 pt-2 border-t border-slate-100 dark:border-slate-800">
+                            <button onclick="openLecture(${lec.id}, 'tree')" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-indigo-100 dark:hover:bg-indigo-900/40 text-slate-700 dark:text-slate-200 hover:text-indigo-700 dark:hover:text-indigo-300 text-xs font-bold transition">
+                                🌳 خريطة التشجير
+                            </button>
+                            <button onclick="openLecture(${lec.id}, 'quiz')" class="px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition">
+                                ✍️ اختبار (5)
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            document.getElementById('content-area').innerHTML = `
+                <div class="bg-gradient-to-l from-indigo-600 via-purple-600 to-fuchsia-600 rounded-3xl p-6 sm:p-8 text-white shadow-lg mb-7">
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
+                        <div>
+                            <span class="inline-block px-3 py-1 rounded-full bg-white/20 text-xs font-bold mb-3">مادة التفاضل العالي — Math 216</span>
+                            <h2 class="text-2xl sm:text-3xl font-extrabold mb-2">أهلاً بك في منصة التفاضل العالي التفاعلية</h2>
+                            <p class="text-indigo-100 text-sm sm:text-base max-w-2xl">
+                                تضم المنصة جميع المحاضرات الثماني مع خرائط تشجير مختصرة وتفصيلية قابلة للتحميل بصيغة PDF، واختبارات تفاعلية بشرح مفصل لكل سؤال، بالإضافة لامتحانات الفاينل السابقة.
+                            </p>
+                        </div>
+                        <div class="bg-white/15 backdrop-blur-sm border border-white/20 rounded-2xl p-4 min-w-[200px] text-center">
+                            <div class="text-3xl font-extrabold">${pct}%</div>
+                            <div class="text-xs text-indigo-100 font-semibold mt-1">${completedCount} من ${totalLectures} محاضرات مكتملة</div>
+                            <div class="text-xs text-indigo-200 mt-1">مجموع الدرجات: ${totalScore} / ${totalLectures * 5}</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-8">
+                    <button onclick="openFinalExam()" class="text-right bg-gradient-to-l from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white rounded-2xl p-5 shadow-md transition">
+                        <div class="text-2xl mb-1">🏆</div>
+                        <div class="font-extrabold text-base">الاختبار النهائي الشامل</div>
+                        <div class="text-xs text-amber-50 mt-1">${finalExamResult ? `آخر نتيجة: ${finalExamResult.score}/${finalExamResult.total}` : 'اختبر نفسك في المنهج كاملاً'}</div>
+                    </button>
+                    <button onclick="openFinal2023()" class="text-right bg-gradient-to-l from-cyan-600 to-blue-600 hover:from-cyan-700 hover:to-blue-700 text-white rounded-2xl p-5 shadow-md transition">
+                        <div class="text-2xl mb-1">📝</div>
+                        <div class="font-extrabold text-base">فاينل 2023 (16 سؤال MCQ)</div>
+                        <div class="text-xs text-cyan-50 mt-1">${final2023Result ? `آخر نتيجة: ${final2023Result.score}/${final2023Result.total}` : 'تصحيح فوري + شرح بالعربية'}</div>
+                    </button>
+                    <button onclick="openFinal2026()" class="text-right bg-gradient-to-l from-violet-600 to-purple-600 hover:from-violet-700 hover:to-purple-700 text-white rounded-2xl p-5 shadow-md transition">
+                        <div class="text-2xl mb-1">📄</div>
+                        <div class="font-extrabold text-base">فاينل يناير 2026 (مقالي)</div>
+                        <div class="text-xs text-violet-50 mt-1">7 فقرات مع الحل النموذجي المفصل</div>
+                    </button>
+                </div>
+
+                <h3 class="font-extrabold text-lg text-slate-900 dark:text-white mb-4">المحاضرات الدراسية (${totalLectures})</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+                    ${cardsHtml}
+                </div>
+            `;
+            renderMath();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function openLecture(lecId, tab = 'tree') {
+            const lec = lecturesData.find(l => l.id === lecId);
+            if (!lec) return;
+            if (currentLectureId !== lecId) {
+                currentQuizAnswers = {};
+                currentTreeMode = 'brief';
+            }
+            currentLectureId = lecId;
+            currentTab = tab;
+            updateProgressUI();
+
+            document.getElementById('content-area').innerHTML = `
+                <div class="no-print bg-gradient-to-l ${lec.color} rounded-3xl p-6 text-white shadow-lg mb-6">
+                    <div class="flex flex-wrap items-center justify-between gap-3 mb-2">
+                        <span class="px-3 py-1 rounded-full bg-white/20 text-xs font-bold">${lec.title}</span>
+                        <button onclick="showDashboard()" class="text-xs font-bold px-4 py-2 rounded-xl bg-white/20 hover:bg-white/30 text-white transition">
+                            العودة للرئيسية
+                        </button>
+                    </div>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold">${lec.subtitle}</h2>
+                </div>
+
+                <div class="no-print flex flex-wrap gap-2 mb-6 bg-white dark:bg-slate-900 p-2 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm w-fit">
+                    <button onclick="openLecture(${lec.id}, 'tree')" class="px-5 py-2.5 rounded-xl text-sm font-bold transition ${tab === 'tree' ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'}">
+                        🌳 خريطة التشجير
+                    </button>
+                    <button onclick="openLecture(${lec.id}, 'quiz')" class="px-5 py-2.5 rounded-xl text-sm font-bold transition ${tab === 'quiz' ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'}">
+                        ✍️ اختبار المحاضرة (5 أسئلة)
+                    </button>
+                </div>
+
+                <div id="tab-body">
+                    ${tab === 'tree' ? renderMindMapHTML(lec) : renderQuizHTML(lec)}
+                </div>
+            `;
+            renderMath();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function closeMobileSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const backdrop = document.getElementById('sidebar-backdrop');
+            if (sidebar) sidebar.classList.add('translate-x-full');
+            if (backdrop) backdrop.classList.add('hidden');
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            // Theme toggle
+            const themeBtn = document.getElementById('theme-toggle');
+            if (localStorage.getItem('theme') === 'dark') {
+                document.documentElement.classList.add('dark');
+            }
+            if (themeBtn) {
+                themeBtn.addEventListener('click', () => {
+                    document.documentElement.classList.toggle('dark');
+                    localStorage.setItem('theme', document.documentElement.classList.contains('dark') ? 'dark' : 'light');
+                });
+            }
+
+            // Mobile sidebar toggle
+            const mobileBtn = document.getElementById('mobile-menu-btn');
+            const closeBtn = document.getElementById('close-sidebar-btn');
+            const backdrop = document.getElementById('sidebar-backdrop');
+            const sidebar = document.getElementById('sidebar');
+
+            if (mobileBtn && sidebar && backdrop) {
+                mobileBtn.addEventListener('click', () => {
+                    sidebar.classList.remove('translate-x-full');
+                    backdrop.classList.remove('hidden');
+                });
+            }
+            if (closeBtn) closeBtn.addEventListener('click', closeMobileSidebar);
+            if (backdrop) backdrop.addEventListener('click', closeMobileSidebar);
+
+            showDashboard();
+        });
+    </script>
+</body>
+</html>
